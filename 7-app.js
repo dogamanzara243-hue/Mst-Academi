@@ -1,0 +1,16 @@
+document.addEventListener("DOMContentLoaded",async()=>{document.getElementById("year").textContent=new Date().getFullYear();initSupabase();renderSession();
+ document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",async()=>{const v=b.dataset.view;if(v==="admin"){showView(v);await showAdmin();}else{showView(v);if(v==="courses")await loadCourses();if(v==="my-certs")await showMyCertificates();}}));
+ document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{showView(b.dataset.go);if(b.dataset.go==="courses")loadCourses();});
+ document.getElementById("menu-toggle").onclick=()=>document.getElementById("sidebar").classList.toggle("open");
+ document.getElementById("login-open").onclick=openLogin;document.getElementById("top-login").onclick=openLogin;document.getElementById("logout").onclick=logoutStudent;
+ document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.close).close());
+ document.getElementById("login-form").onsubmit=loginStudent;document.getElementById("profile-form").onsubmit=saveProfile;document.getElementById("contact-form").onsubmit=submitContact;document.getElementById("verify-form").onsubmit=verifyCertificate;
+ document.getElementById("course-search").oninput=filterCourses;document.getElementById("category-filter").onchange=filterCourses;
+ document.getElementById("admin-login-open").onclick=openAdminDialog;document.getElementById("admin-login-form").onsubmit=adminLogin;
+ document.querySelectorAll("[data-admin-tab]").forEach(b=>b.onclick=()=>switchAdminTab(b.dataset.adminTab));
+ document.getElementById("course-form").onsubmit=saveCourse;document.getElementById("lesson-form").onsubmit=saveLesson;document.getElementById("question-form").onsubmit=saveQuestion;document.getElementById("student-form").onsubmit=saveAllowedStudent;
+ document.getElementById("course-form-reset").onclick=()=>{document.getElementById("course-form").reset();document.getElementById("admin-course-id").value="";};
+ document.getElementById("report-course").onchange=loadProgressReport;document.getElementById("print-report").onclick=printReport;
+ document.addEventListener("click",e=>{const card=e.target.closest("[data-course]");if(card)openCourse(card.dataset.course);});
+ await loadCourses();const params=new URLSearchParams(location.search);if(params.get("cert")){document.getElementById("verify-code").value=params.get("cert");showView("verify");document.getElementById("verify-form").requestSubmit();}
+});

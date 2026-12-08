@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10243a">
+  <meta name="description" content="Msb-Academi çevrimiçi eğitim ve belgelendirme portalı.">
+  <title>Msb-Academi | Eğitim Portalı</title>
+  <link rel="stylesheet" href="css/styles.css?v=1.0.0">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><div class="brand-mark">M</div><div><b>Msb-Academi</b><small>Eğitim ve Belgelendirme</small></div></div>
+      <div class="side-user"><span class="muted">Oturum</span><strong id="side-user">Misafir kullanıcı</strong></div>
+      <nav class="nav">
+        <button data-view="home" class="nav-link active">⌂ <span>Ana Sayfa</span></button>
+        <button data-view="courses" class="nav-link">▤ <span>Eğitim Kataloğu</span></button>
+        <button data-view="my-certs" class="nav-link">✧ <span>Belgelerim</span></button>
+        <button data-view="verify" class="nav-link">✓ <span>Belge Doğrulama</span></button>
+        <button data-view="contact" class="nav-link">✉ <span>Başvuru / İletişim</span></button>
+        <button data-view="profile" class="nav-link">♙ <span>Profilim</span></button>
+        <div class="nav-separator"></div>
+        <button data-view="admin" class="nav-link">⚙ <span>Yönetim Paneli</span></button>
+      </nav>
+      <div class="side-bottom">
+        <button class="btn btn-light full" id="login-open">Giriş Yap</button>
+        <button class="btn btn-outline full hidden" id="logout">Çıkış Yap</button>
+        <small>Mobil uyumlu eğitim portalı</small>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button id="menu-toggle" class="icon-btn" aria-label="Menüyü aç">☰</button>
+        <div><span class="eyebrow">EĞİTİM PLATFORMU</span><h1 id="page-title">Ana Sayfa</h1></div>
+        <div class="top-actions"><span class="connection"><i id="connection-dot"></i><span id="connection-label">Bağlantı kontrol ediliyor</span></span><button id="top-login" class="btn btn-primary">Giriş Yap</button></div>
+      </header>
+
+      <section id="view-home" class="view active">
+        <div class="hero">
+          <div class="hero-copy"><span class="pill">MSB-AKADEMİ</span><h2>Bilgiyle güçlen,<br><em>geleceğe hazırlan.</em></h2><p>Eğitimlerini takip et, değerlendirmelerini tamamla ve belgelerini tek merkezden yönet.</p><button class="btn btn-gold" data-go="courses">Eğitimleri Keşfet <b>→</b></button></div>
+          <div class="hero-stat"><div class="stat-icon">✦</div><span>ÖĞRENME MERKEZİ</span><strong>Kesintisiz<br>öğrenme deneyimi</strong><small>Video · Metin · Sınav · Belge</small></div>
+        </div>
+        <div class="section-head"><div><span class="eyebrow">BAŞLANGIÇ</span><h2>Portalda seni neler bekliyor?</h2></div></div>
+        <div class="feature-grid">
+          <article class="feature"><b>01</b><h3>Eğitim Kataloğu</h3><p>İlgi alanına ve erişim türüne uygun eğitimleri keşfet.</p></article>
+          <article class="feature"><b>02</b><h3>Ders Takibi</h3><p>Video ve metin derslerini sırayla tamamla, günlük limitini takip et.</p></article>
+          <article class="feature"><b>03</b><h3>Belgelendirme</h3><p>Eğitim ve sınav koşullarını tamamladığında belgeni görüntüle.</p></article>
+        </div>
+        <div class="section-head"><div><span class="eyebrow">KATALOĞUMUZ</span><h2>Öne çıkan eğitimler</h2></div><button class="text-btn" data-go="courses">Tümünü gör →</button></div>
+        <div id="home-courses" class="course-grid"><div class="loading">Eğitimler yükleniyor…</div></div>
+      </section>
+
+      <section id="view-courses" class="view">
+        <div class="page-intro"><span class="eyebrow">ÖĞRENME MERKEZİ</span><h2>Eğitim Kataloğu</h2><p>Yayınlanmış eğitimleri inceleyebilir ve uygun olduğun eğitimlere başlayabilirsin.</p></div>
+        <div class="toolbar"><input id="course-search" class="field" placeholder="Eğitim adı veya kategori ara…"><select id="category-filter" class="field"><option value="">Tüm kategoriler</option></select></div>
+        <div id="courses-grid" class="course-grid"><div class="loading">Eğitimler yükleniyor…</div></div>
+      </section>
+
+      <section id="view-course" class="view">
+        <button class="text-btn back-btn" data-go="courses">← Eğitimlere dön</button>
+        <div id="course-detail"></div>
+      </section>
+
+      <section id="view-classroom" class="view">
+        <div id="classroom"></div>
+      </section>
+
+      <section id="view-my-certs" class="view">
+        <div class="page-intro"><span class="eyebrow">KİŞİSEL ALAN</span><h2>Belgelerim</h2><p>Tamamladığın eğitimlere ait belgeler burada listelenir.</p></div>
+        <div id="certificates-list" class="panel"><p class="muted">Belgelerini görüntülemek için giriş yapmalısın.</p></div>
+      </section>
+
+      <section id="view-verify" class="view">
+        <div class="narrow panel verify-panel"><span class="eyebrow">GÜVENLİ BELGE KONTROLÜ</span><h2>Belge Doğrulama</h2><p>Belge numarasını girerek belgenin geçerlilik durumunu kontrol edebilirsin.</p>
+          <form id="verify-form" class="stack"><label>Belge numarası<input id="verify-code" class="field" required placeholder="Örn. MSA-2026-XXXXXXXX"></label><button class="btn btn-primary">Belgeyi doğrula</button></form>
+          <div id="verify-result" class="result-box hidden"></div>
+        </div>
+      </section>
+
+      <section id="view-contact" class="view">
+        <div class="narrow panel"><span class="eyebrow">DESTEK MERKEZİ</span><h2>Başvuru / İletişim</h2><p>Erişim talebini veya sorunu bize ilet. Başvurun yönetici tarafından incelenecektir.</p>
+          <form id="contact-form" class="stack">
+            <label>Ad Soyad<input id="contact-name" class="field" required></label>
+            <label>Sicil / T.C. No<input id="contact-id" class="field"></label>
+            <label>Rütbe / Unvan<input id="contact-rank" class="field"></label>
+            <label>E-posta<input id="contact-email" type="email" class="field"></label>
+            <label>Konu<select id="contact-topic" class="field"><option>Katılım / Erişim Talebi</option><option>Eğitim Hakkında</option><option>Teknik Destek</option><option>Diğer</option></select></label>
+            <label>Mesajın<textarea id="contact-message" class="field" rows="5" required></textarea></label>
+            <button class="btn btn-primary">Başvuruyu gönder</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="view-profile" class="view">
+        <div class="narrow panel"><span class="eyebrow">KİŞİSEL ALAN</span><h2>Profilim</h2><p>Profil bilgilerini görüntüle ve iletişim bilgilerini güncelle.</p>
+          <form id="profile-form" class="stack">
+            <label>Ad Soyad<input id="profile-name" class="field" required></label>
+            <label>Sicil / T.C. No<input id="profile-id" class="field" readonly></label>
+            <label>Rütbe / Unvan<input id="profile-rank" class="field"></label>
+            <label>E-posta<input id="profile-email" type="email" class="field"></label>
+            <label>Telefon<input id="profile-phone" class="field"></label>
+            <label>Birim / Not<textarea id="profile-bio" class="field" rows="3"></textarea></label>
+            <button class="btn btn-primary">Profili güncelle</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="view-admin" class="view">
+        <div id="admin-gate" class="narrow panel"><span class="eyebrow">YÖNETİM</span><h2>Yönetici Paneli</h2><p>Yönetim işlemleri için yetkili yönetici hesabıyla oturum açmalısın.</p><button id="admin-login-open" class="btn btn-primary">Yönetici girişi</button></div>
+        <div id="admin-content" class="hidden">
+          <div class="page-intro"><span class="eyebrow">SİSTEM YÖNETİMİ</span><h2>Yönetim Paneli</h2><p>Eğitim içeriklerini, katılımcıları ve raporları yönet.</p></div>
+          <div class="admin-tabs"><button data-admin-tab="courses" class="active">Eğitimler</button><button data-admin-tab="lessons">Dersler</button><button data-admin-tab="questions">Sınav Soruları</button><button data-admin-tab="students">İzin Listesi</button><button data-admin-tab="applications">Başvurular</button><button data-admin-tab="reports">Raporlar</button></div>
+          <div id="admin-tab-courses" class="admin-pane active">
+            <div class="panel"><h3>Yeni eğitim oluştur / düzenle</h3><form id="course-form" class="form-grid">
+              <input type="hidden" id="admin-course-id">
+              <label class="span-2">Eğitim adı<input id="admin-course-title" class="field" required></label>
+              <label>Kategori<input id="admin-course-category" class="field" value="Genel"></label>
+              <label>Hedef kitle<select id="admin-course-audience" class="field"><option value="all">Herkes</option><option value="civil">Sivil</option><option value="corporate">Kurumsal</option></select></label>
+              <label>Günlük ders limiti<input id="admin-course-limit" type="number" min="1" value="2" class="field"></label>
+              <label>Geçme notu<input id="admin-course-score" type="number" min="0" max="100" value="70" class="field"></label>
+              <label>Sınav hakkı<input id="admin-course-attempts" type="number" min="1" value="3" class="field"></label>
+              <label>Belge türü<select id="admin-course-cert" class="field"><option>Başarı Sertifikası</option><option>Katılım Belgesi</option></select></label>
+              <label class="span-2">Kapak görseli URL<input id="admin-course-cover" class="field" placeholder="https://…"></label>
+              <label class="span-2">Açıklama<textarea id="admin-course-description" class="field" rows="3"></textarea></label>
+              <div class="span-2 actions"><button class="btn btn-primary">Kaydet</button><button type="button" id="course-form-reset" class="btn btn-soft">Formu temizle</button></div>
+            </form></div>
+            <div class="panel"><h3>Mevcut eğitimler</h3><div id="admin-courses-list"></div></div>
+          </div>
+          <div id="admin-tab-lessons" class="admin-pane"><div class="panel"><h3>Ders ekle</h3><form id="lesson-form" class="stack">
+            <label>Eğitim<select id="lesson-course" class="field" required></select></label><label>Ders başlığı<input id="lesson-title" class="field" required></label>
+            <label>Video URL (isteğe bağlı)<input id="lesson-video" class="field" placeholder="YouTube bağlantısı"></label><label>Ders metni<textarea id="lesson-content" class="field" rows="5" required></textarea></label>
+            <label>Sıra<input id="lesson-order" type="number" class="field" value="1"></label><button class="btn btn-primary">Dersi kaydet</button></form></div><div class="panel"><h3>Ders listesi</h3><div id="admin-lessons-list"></div></div></div>
+          <div id="admin-tab-questions" class="admin-pane"><div class="panel"><h3>Sınav sorusu ekle</h3><form id="question-form" class="stack">
+            <label>Eğitim<select id="question-course" class="field" required></select></label><label>Soru<textarea id="question-text" class="field" required></textarea></label>
+            <div class="form-grid"><label>A şıkkı<input id="opt-a" class="field" required></label><label>B şıkkı<input id="opt-b" class="field" required></label><label>C şıkkı<input id="opt-c" class="field" required></label><label>D şıkkı<input id="opt-d" class="field" required></label></div>
+            <label>Doğru cevap<select id="correct-option" class="field"><option>A</option><option>B</option><option>C</option><option>D</option></select></label><button class="btn btn-primary">Soruyu kaydet</button></form></div><div class="panel"><h3>Soru listesi</h3><div id="admin-questions-list"></div></div></div>
+          <div id="admin-tab-students" class="admin-pane"><div class="panel"><h3>İzinli kullanıcı ekle</h3><form id="student-form" class="form-grid"><label>Sicil / T.C.<input id="allow-id" class="field" required></label><label>Ad Soyad<input id="allow-name" class="field" required></label><label>Rütbe / Unvan<input id="allow-rank" class="field"></label><label>Kullanıcı türü<select id="allow-type" class="field"><option value="corporate">Kurumsal</option><option value="civil">Sivil</option></select></label><label class="span-2">E-posta<input id="allow-email" class="field" type="email"></label><div class="span-2"><button class="btn btn-primary">İzin listesine ekle</button></div></form></div><div class="panel"><h3>İzin listesi</h3><div id="admin-students-list"></div></div></div>
+          <div id="admin-tab-applications" class="admin-pane"><div class="panel"><h3>Gelen başvurular</h3><div id="admin-applications-list"></div></div></div>
+          <div id="admin-tab-reports" class="admin-pane"><div class="panel"><h3>Katılım ve ilerleme raporu</h3><label>Eğitim<select id="report-course" class="field"></select></label><div id="report-summary" class="summary-strip"></div><div id="report-table"></div><button id="print-report" class="btn btn-primary">Çizelgeyi yazdır / PDF</button></div></div>
+        </div>
+      </section>
+
+      <footer><span>© <span id="year"></span> Msb-Academi</span><span>Eğitim · Değerlendirme · Belgelendirme</span></footer>
+    </main>
+  </div>
+
+  <dialog id="login-dialog" class="dialog"><form id="login-form" class="stack"><button type="button" class="dialog-close" data-close="login-dialog">×</button><span class="eyebrow">KATILIMCI GİRİŞİ</span><h2>Hoş geldin</h2><p>İzin listesinde bulunan sicil veya T.C. numaranla giriş yap.</p><label>Sicil / T.C. No<input id="login-id" class="field" required autocomplete="username"></label><label>Ad Soyad<input id="login-name" class="field" required></label><label>Rütbe / Unvan<input id="login-rank" class="field"></label><button class="btn btn-primary">Giriş yap</button><small class="muted">Bu ilk sürüm, eski izin-listesi giriş modelini korur. Güvenli kimlik doğrulama için README'deki geçiş notunu incele.</small></form></dialog>
+  <dialog id="admin-dialog" class="dialog"><form id="admin-login-form" class="stack"><button type="button" class="dialog-close" data-close="admin-dialog">×</button><span class="eyebrow">YÖNETİCİ</span><h2>Yönetici oturumu</h2><label>E-posta<input id="admin-email" class="field" type="email" required></label><label>Şifre<input id="admin-password" class="field" type="password" required></label><button class="btn btn-primary">Giriş yap</button></form></dialog>
+  <script src="js/1-config.js?v=1.0.0"></script>
+  <script src="js/2-auth-profile.js?v=1.0.0"></script>
+  <script src="js/3-catalog-classroom.js?v=1.0.0"></script>
+  <script src="js/4-quiz-certificate.js?v=1.0.0"></script>
+  <script src="js/5-admin-core.js?v=1.0.0"></script>
+  <script src="js/6-admin-reports.js?v=1.0.0"></script>
+  <script src="js/7-app.js?v=1.0.0"></script>
+</body>
+</html>
