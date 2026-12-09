@@ -1,7 +1,7 @@
 /* Ortak ayarlar ve yardımcılar. Yalnızca publishable/anon anahtar kullanılır. */
-const DEFAULT_SUPABASE_URL = "https://ihcsdndxmxafafdqkpap.supabase.co";
-const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_yOYQ53T5tj9mY9ScnpHCGQ_6Pv-m0tV";
-const SITE_VERSION = "1.0.0";
+const DEFAULT_SUPABASE_URL = "https://mhvpckmdskdxohswvwfj.supabase.co";
+const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_VnwmtUfV0w1DEQWJTBqkyg_9v154oNC";
+const SITE_VERSION = "1.0.2";
 let sb = null, courses = [], categories = [], currentCourse = null, currentLessons = [], currentProgress = null;
 let student = JSON.parse(localStorage.getItem("msa_student") || "null");
 let adminUser = null;
