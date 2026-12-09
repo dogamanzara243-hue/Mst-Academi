@@ -1,7 +1,13 @@
 document.addEventListener("DOMContentLoaded",async()=>{document.getElementById("year").textContent=new Date().getFullYear();initSupabase();renderSession();
  document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",async()=>{const v=b.dataset.view;if(v==="admin"){showView(v);await showAdmin();}else{showView(v);if(v==="courses")await loadCourses();if(v==="my-certs")await showMyCertificates();}}));
  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{showView(b.dataset.go);if(b.dataset.go==="courses")loadCourses();});
- document.getElementById("menu-toggle").onclick=()=>document.getElementById("sidebar").classList.toggle("open");
+ const sidebar=document.getElementById("sidebar"),menuToggle=document.getElementById("menu-toggle"),sidebarBackdrop=document.getElementById("sidebar-backdrop");
+ const closeSidebar=()=>{sidebar.classList.remove("open");sidebarBackdrop.classList.remove("active");menuToggle.setAttribute("aria-expanded","false");};
+ const toggleSidebar=()=>{const isOpen=sidebar.classList.toggle("open");sidebarBackdrop.classList.toggle("active",isOpen);menuToggle.setAttribute("aria-expanded",String(isOpen));};
+ menuToggle.onclick=toggleSidebar;sidebarBackdrop.onclick=closeSidebar;
+ document.addEventListener("click",e=>{if(e.target.closest("[data-view],[data-go]"))closeSidebar();});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSidebar();});
+ window.addEventListener("resize",()=>{if(window.innerWidth>760)closeSidebar();});
  document.getElementById("login-open").onclick=openLogin;document.getElementById("top-login").onclick=openLogin;document.getElementById("logout").onclick=logoutStudent;
  document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.close).close());
  document.getElementById("login-form").onsubmit=loginStudent;document.getElementById("profile-form").onsubmit=saveProfile;document.getElementById("contact-form").onsubmit=submitContact;document.getElementById("verify-form").onsubmit=verifyCertificate;
