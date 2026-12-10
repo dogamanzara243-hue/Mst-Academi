@@ -12,7 +12,7 @@ document.addEventListener("DOMContentLoaded",async()=>{document.getElementById("
  document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.close).close());
  document.getElementById("login-form").onsubmit=loginStudent;document.getElementById("profile-form").onsubmit=saveProfile;document.getElementById("contact-form").onsubmit=submitContact;document.getElementById("verify-form").onsubmit=verifyCertificate;
  document.getElementById("course-search").oninput=filterCourses;document.getElementById("category-filter").onchange=filterCourses;
- document.getElementById("admin-login-open").onclick=openAdminDialog;document.getElementById("admin-login-form").onsubmit=adminLogin;
+ document.getElementById("admin-login-open").onclick=openAdminDialog;document.getElementById("admin-login-form").onsubmit=adminLogin;document.getElementById("admin-forgot-password").onclick=sendAdminPasswordReset;document.getElementById("password-recovery-form").onsubmit=saveRecoveredPassword;initPasswordRecovery();
  document.querySelectorAll("[data-admin-tab]").forEach(b=>b.onclick=()=>switchAdminTab(b.dataset.adminTab));
  document.getElementById("course-form").onsubmit=saveCourse;document.getElementById("lesson-form").onsubmit=saveLesson;document.getElementById("question-form").onsubmit=saveQuestion;document.getElementById("student-form").onsubmit=saveAllowedStudent;
  document.getElementById("course-form-reset").onclick=()=>{document.getElementById("course-form").reset();document.getElementById("admin-course-id").value="";};
