@@ -4,8 +4,9 @@ async function sendAdminPasswordReset(){const email=document.getElementById("adm
 async function saveRecoveredPassword(e){e.preventDefault();const p=document.getElementById("recovery-password").value,confirmP=document.getElementById("recovery-password-confirm").value;if(p.length<8)return toast("Şifre en az 8 karakter olmalı.",true);if(p!==confirmP)return toast("Şifreler eşleşmiyor.",true);const {data,error}=await sb.auth.updateUser({password:p});if(error)return toast("Şifre güncellenemedi: "+error.message,true);document.getElementById("password-recovery-dialog").close();document.getElementById("password-recovery-form").reset();history.replaceState(null,"",window.location.pathname);toast("Şifren başarıyla güncellendi. Şimdi yönetici girişi yapabilirsin.");}
 function initPasswordRecovery(){
   const dialog=document.getElementById("password-recovery-dialog");
-  const params=new URLSearchParams(window.location.hash.startsWith("#")?window.location.hash.slice(1):window.location.hash);
-  const query=new URLSearchParams(window.location.search);
+  const originalUrl=new URL(window.__msaAuthRedirectUrl||window.location.href);
+  const params=new URLSearchParams(originalUrl.hash.startsWith("#")?originalUrl.hash.slice(1):originalUrl.hash);
+  const query=originalUrl.searchParams;
   const isRecovery=params.get("type")==="recovery"||query.get("type")==="recovery";
   const open=()=>{if(!dialog.open){try{dialog.showModal();}catch(e){console.error("Şifre yenileme penceresi açılamadı:",e);}}};
   sb.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY")open();});
