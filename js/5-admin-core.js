@@ -2,7 +2,21 @@
 function openAdminDialog(){document.getElementById("admin-dialog").showModal();}
 async function sendAdminPasswordReset(){const email=document.getElementById("admin-email").value.trim().toLowerCase();if(!email){toast("Önce yönetici e-posta adresini yaz.",true);return;}const redirectTo=window.location.origin+window.location.pathname;const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo});if(error)return toast("Şifre sıfırlama bağlantısı gönderilemedi: "+error.message,true);toast("Şifre yenileme bağlantısı e-posta adresine gönderildi.");}
 async function saveRecoveredPassword(e){e.preventDefault();const p=document.getElementById("recovery-password").value,confirmP=document.getElementById("recovery-password-confirm").value;if(p.length<8)return toast("Şifre en az 8 karakter olmalı.",true);if(p!==confirmP)return toast("Şifreler eşleşmiyor.",true);const {data,error}=await sb.auth.updateUser({password:p});if(error)return toast("Şifre güncellenemedi: "+error.message,true);document.getElementById("password-recovery-dialog").close();document.getElementById("password-recovery-form").reset();history.replaceState(null,"",window.location.pathname);toast("Şifren başarıyla güncellendi. Şimdi yönetici girişi yapabilirsin.");}
-function initPasswordRecovery(){const dialog=document.getElementById("password-recovery-dialog");const open=()=>{if(!dialog.open)dialog.showModal();};sb.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY")open();});if(new URLSearchParams(window.location.hash.slice(1)).get("type")==="recovery")open();}
+function initPasswordRecovery(){
+  const dialog=document.getElementById("password-recovery-dialog");
+  const params=new URLSearchParams(window.location.hash.startsWith("#")?window.location.hash.slice(1):window.location.hash);
+  const query=new URLSearchParams(window.location.search);
+  const isRecovery=params.get("type")==="recovery"||query.get("type")==="recovery";
+  const open=()=>{if(!dialog.open){try{dialog.showModal();}catch(e){console.error("Şifre yenileme penceresi açılamadı:",e);}}};
+  sb.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY")open();});
+  if(isRecovery){
+    setTimeout(async()=>{
+      const {data,error}=await sb.auth.getSession();
+      if(error||!data?.session){toast("Şifre yenileme oturumu doğrulanamadı. Yeni bir sıfırlama bağlantısı iste.",true);return;}
+      open();
+    },0);
+  }
+}
 async function adminLogin(e){e.preventDefault();const email=document.getElementById("admin-email").value.trim().toLowerCase(),password=document.getElementById("admin-password").value;const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)return toast("Yönetici girişi başarısız: "+error.message,true);adminUser=data.user;if(adminUser?.app_metadata?.role!=="admin"){await sb.auth.signOut();adminUser=null;return toast("Bu hesapta yönetici yetkisi bulunmuyor.",true);}document.getElementById("admin-dialog").close();showAdmin();toast("Yönetici oturumu açıldı.");}
 async function checkAdmin(){if(!sb)return false;const {data}=await sb.auth.getUser();adminUser=data?.user||null;return adminUser?.app_metadata?.role==="admin";}
 async function showAdmin(){const ok=await checkAdmin();document.getElementById("admin-gate").classList.toggle("hidden",ok);document.getElementById("admin-content").classList.toggle("hidden",!ok);if(ok){await loadAdminData();}}
