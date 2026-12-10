@@ -8,7 +8,7 @@ let adminUser = null;
 
 function initSupabase(){
   if(!window.supabase){setConnection(false,"Supabase kitaplığı yüklenemedi");return false;}
-  try{sb=window.supabase.createClient(DEFAULT_SUPABASE_URL,DEFAULT_SUPABASE_ANON_KEY);setConnection(true,"Supabase hazır");return true;}
+  try{window.__msaAuthRedirectUrl=window.location.href;sb=window.supabase.createClient(DEFAULT_SUPABASE_URL,DEFAULT_SUPABASE_ANON_KEY);setConnection(true,"Supabase hazır");return true;}
   catch(e){console.error(e);setConnection(false,"Bağlantı kurulamadı");return false;}
 }
 function setConnection(ok,label){const d=document.getElementById("connection-dot"),l=document.getElementById("connection-label");if(d&&l){d.parentElement.classList.toggle("ok",ok);l.textContent=label;}}
