@@ -139,3 +139,9 @@ grant execute on function public.link_student_profile(text,text,text) to authent
 grant execute on function public.complete_course_lesson(uuid,uuid) to authenticated;
 grant execute on function public.submit_course_quiz(uuid,jsonb) to authenticated;
 grant execute on function public.issue_course_certificate(uuid) to authenticated;
+
+
+-- Security hardening: participants may edit contact/profile fields only.
+-- Identity, role and activation fields are maintained by trusted server-side functions.
+revoke update on table public.profiles from authenticated;
+grant update (full_name, rank, email, phone, bio) on table public.profiles to authenticated;
