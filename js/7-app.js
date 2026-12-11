@@ -10,7 +10,7 @@ document.addEventListener("DOMContentLoaded",async()=>{document.getElementById("
  window.addEventListener("resize",()=>{if(window.innerWidth>760)closeSidebar();});
  document.getElementById("login-open").onclick=openLogin;document.getElementById("top-login").onclick=openLogin;document.getElementById("logout").onclick=logoutStudent;
  document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.close).close());
- document.getElementById("login-form").onsubmit=loginStudent;document.getElementById("student-register").onclick=registerStudent;document.getElementById("profile-form").onsubmit=saveProfile;document.getElementById("contact-form").onsubmit=submitContact;document.getElementById("verify-form").onsubmit=verifyCertificate;
+ document.getElementById("login-form").onsubmit=loginStudent;document.getElementById("student-register")?.addEventListener("click",registerStudent);document.getElementById("profile-form").onsubmit=saveProfile;document.getElementById("contact-form").onsubmit=submitContact;document.getElementById("verify-form").onsubmit=verifyCertificate;
  document.getElementById("course-search").oninput=filterCourses;document.getElementById("category-filter").onchange=filterCourses;
  document.getElementById("admin-login-open").onclick=openAdminDialog;document.getElementById("admin-login-form").onsubmit=adminLogin;document.getElementById("admin-forgot-password").onclick=sendAdminPasswordReset;document.getElementById("password-recovery-form").onsubmit=saveRecoveredPassword;initPasswordRecovery();
  document.querySelectorAll("[data-admin-tab]").forEach(b=>b.onclick=()=>switchAdminTab(b.dataset.adminTab));
