@@ -5,12 +5,12 @@ create unique index if not exists lesson_completions_user_course_lesson_uidx on 
 create unique index if not exists daily_course_usage_user_course_date_uidx on public.daily_course_usage(user_id,course_id,usage_date);
 
 -- Permit participants to edit only their own profile; admin policy remains in force.
-do $
+do $policy$
 begin
  if not exists(select 1 from pg_policies where schemaname='public' and tablename='profiles' and policyname='profiles_update_own') then
   create policy profiles_update_own on public.profiles for update to authenticated using (id=auth.uid()) with check (id=auth.uid());
  end if;
-end $;
+
 
 -- SQL privileges complement (do not replace) the existing RLS policies.
 grant select,insert,update,delete on public.courses,public.lessons,public.modules,public.quiz_questions,public.quiz_answer_keys,public.allowed_students to authenticated;
@@ -123,14 +123,14 @@ end $$;
 
 create or replace function public.verify_course_certificate(p_certificate_no text)
 returns jsonb language sql stable security definer set search_path=''
-as $
+as $verify$
  select case when c.id is null then null else jsonb_build_object(
   'certificate_no',c.certificate_no,'full_name',c.full_name,'course_title',c.course_title,
   'issue_date',c.issue_date,'end_date',c.end_date,'status',c.status
  ) end
  from (select 1) x left join public.certificates c on c.certificate_no=trim(p_certificate_no)
  limit 1;
-$;
+$verify$;
 grant execute on function public.verify_course_certificate(text) to anon,authenticated;
 
 grant execute on function public.admin_add_allowed_student(text,text,text,text,text,text,text) to authenticated;
