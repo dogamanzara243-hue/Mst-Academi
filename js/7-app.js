@@ -1,4 +1,4 @@
-document.addEventListener("DOMContentLoaded",async()=>{document.getElementById("year").textContent=new Date().getFullYear();initSupabase();renderSession();
+document.addEventListener("DOMContentLoaded",async()=>{document.getElementById("year").textContent=new Date().getFullYear();initSupabase();renderSession();await restoreStudentSession();
  document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",async()=>{const v=b.dataset.view;if(v==="admin"){showView(v);await showAdmin();}else{showView(v);if(v==="courses")await loadCourses();if(v==="my-certs")await showMyCertificates();}}));
  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{showView(b.dataset.go);if(b.dataset.go==="courses")loadCourses();});
  const sidebar=document.getElementById("sidebar"),menuToggle=document.getElementById("menu-toggle"),sidebarBackdrop=document.getElementById("sidebar-backdrop");
@@ -10,7 +10,7 @@ document.addEventListener("DOMContentLoaded",async()=>{document.getElementById("
  window.addEventListener("resize",()=>{if(window.innerWidth>760)closeSidebar();});
  document.getElementById("login-open").onclick=openLogin;document.getElementById("top-login").onclick=openLogin;document.getElementById("logout").onclick=logoutStudent;
  document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.close).close());
- document.getElementById("login-form").onsubmit=loginStudent;document.getElementById("profile-form").onsubmit=saveProfile;document.getElementById("contact-form").onsubmit=submitContact;document.getElementById("verify-form").onsubmit=verifyCertificate;
+ document.getElementById("login-form").onsubmit=loginStudent;document.getElementById("student-register").onclick=registerStudent;document.getElementById("profile-form").onsubmit=saveProfile;document.getElementById("contact-form").onsubmit=submitContact;document.getElementById("verify-form").onsubmit=verifyCertificate;
  document.getElementById("course-search").oninput=filterCourses;document.getElementById("category-filter").onchange=filterCourses;
  document.getElementById("admin-login-open").onclick=openAdminDialog;document.getElementById("admin-login-form").onsubmit=adminLogin;document.getElementById("admin-forgot-password").onclick=sendAdminPasswordReset;document.getElementById("password-recovery-form").onsubmit=saveRecoveredPassword;initPasswordRecovery();
  document.querySelectorAll("[data-admin-tab]").forEach(b=>b.onclick=()=>switchAdminTab(b.dataset.adminTab));
