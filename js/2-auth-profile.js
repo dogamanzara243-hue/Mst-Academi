@@ -1,3 +1,4 @@
+function openLogin(){document.getElementById("login-dialog").showModal();}
 /* Katılımcı hesabı: personel numarasından türetilen dahili Supabase hesabı + parola. */
 async function identityLoginEmail(type,number){
  const normalized=String(type||"").trim().toUpperCase()+":"+normalizeId(number);
