@@ -121,6 +121,18 @@ begin
  return jsonb_build_object('id',cert_id,'certificate_no',cert_no,'status','valid');
 end $$;
 
+create or replace function public.verify_course_certificate(p_certificate_no text)
+returns jsonb language sql stable security definer set search_path=''
+as $
+ select case when c.id is null then null else jsonb_build_object(
+  'certificate_no',c.certificate_no,'full_name',c.full_name,'course_title',c.course_title,
+  'issue_date',c.issue_date,'end_date',c.end_date,'status',c.status
+ ) end
+ from (select 1) x left join public.certificates c on c.certificate_no=trim(p_certificate_no)
+ limit 1;
+$;
+grant execute on function public.verify_course_certificate(text) to anon,authenticated;
+
 grant execute on function public.admin_add_allowed_student(text,text,text,text,text,text,text) to authenticated;
 grant execute on function public.link_student_profile(text,text,text) to authenticated;
 grant execute on function public.complete_course_lesson(uuid,uuid) to authenticated;
