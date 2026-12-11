@@ -85,6 +85,7 @@ declare total_q integer; correct_q integer; attempt_n integer; max_n integer; pa
 begin
  if auth.uid() is null then raise exception 'Oturum gerekli'; end if;
  if not public.can_access_course(p_course_id) then raise exception 'Bu eğitime erişim yok'; end if;
+ perform pg_advisory_xact_lock(hashtext(auth.uid()::text),hashtext(p_course_id::text));
  select count(*) into total_q from public.quiz_questions where course_id=p_course_id;
  if total_q=0 then raise exception 'Sınav sorusu bulunmuyor'; end if;
  if jsonb_typeof(p_answers)<>'object' or (select count(*) from jsonb_object_keys(p_answers))<>total_q then raise exception 'Tüm sorular yanıtlanmalıdır'; end if;
