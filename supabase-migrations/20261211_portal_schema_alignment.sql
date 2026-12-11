@@ -145,3 +145,37 @@ grant execute on function public.issue_course_certificate(uuid) to authenticated
 -- Identity, role and activation fields are maintained by trusted server-side functions.
 revoke update on table public.profiles from authenticated;
 grant update (full_name, rank, email, phone, bio) on table public.profiles to authenticated;
+
+
+-- Require the authenticated account email to match the allow-list entry.
+create or replace function public.link_student_profile(p_identity_type text,p_identity_number text,p_full_name text default null)
+returns jsonb language plpgsql security definer set search_path=''
+as $$
+declare a public.allowed_students%rowtype; p public.profiles%rowtype; v_auth_email text;
+begin
+ if auth.uid() is null then raise exception 'Öğrenci oturumu gerekli'; end if;
+ v_auth_email=lower(trim(coalesce(auth.jwt()->>'email','')));
+ select * into a from public.allowed_students
+ where identity_hash=extensions.crypt(
+   upper(trim(coalesce(p_identity_type,'')))||':'||
+   upper(regexp_replace(coalesce(p_identity_number,''),'\s','','g')),
+   identity_hash
+ ) and is_active=true limit 1;
+ if not found then raise exception 'Kimlik bilgisi aktif izin listesinde bulunamadı'; end if;
+ if a.email is null or lower(trim(a.email))<>v_auth_email then
+   raise exception 'Giriş yaptığın e-posta izin listesindeki e-posta ile eşleşmiyor';
+ end if;
+ if p_full_name is not null and lower(trim(p_full_name))<>lower(trim(a.full_name)) then
+   raise exception 'Ad Soyad izin listesindeki kayıtla eşleşmiyor';
+ end if;
+ insert into public.profiles(id,user_type,identity_type,identity_hash,identity_last4,full_name,rank,email,phone,is_active)
+ values(auth.uid(),a.user_type,a.identity_type,a.identity_hash,a.identity_last4,a.full_name,a.rank,a.email,a.phone,true)
+ on conflict(id) do update set user_type=excluded.user_type,identity_type=excluded.identity_type,
+ identity_hash=excluded.identity_hash,identity_last4=excluded.identity_last4,
+ full_name=excluded.full_name,rank=excluded.rank,email=excluded.email,
+ phone=excluded.phone,is_active=true
+ returning * into p;
+ return jsonb_build_object('id',p.id,'full_name',p.full_name,'rank',p.rank,
+ 'user_type',p.user_type,'email',p.email,'phone',p.phone,
+ 'identity_type',p.identity_type,'identity_last4',p.identity_last4);
+end $$;
