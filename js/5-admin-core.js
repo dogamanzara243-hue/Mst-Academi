@@ -34,7 +34,7 @@ async function loadAdminData(){
   ["Eğitimler",sb.from("courses").select("*").order("created_at",{ascending:false})],
   ["Dersler",sb.from("lessons").select("id,title,course_id,order_no").order("order_no")],
   ["Sınav soruları",sb.from("quiz_questions").select("id,question_text,course_id").order("order_no")],
-  ["İzin listesi",sb.from("allowed_students").select("*").order("created_at",{ascending:false})],
+  ["İzin listesi",sb.from("allowed_students").select("id,identity_type,identity_last4,full_name,rank,user_type,email,phone,is_active,created_at").order("created_at",{ascending:false})],
   ["Başvurular",sb.from("support_messages").select("*").order("created_at",{ascending:false})]
  ];
  const results=await Promise.all(queries.map(x=>x[1]));
