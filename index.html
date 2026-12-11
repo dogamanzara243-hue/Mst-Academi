@@ -134,7 +134,7 @@
           <div id="admin-tab-lessons" class="admin-pane"><div class="panel"><h3>Ders ekle</h3><form id="lesson-form" class="stack">
             <label>Eğitim<select id="lesson-course" class="field" required></select></label><label>Ders başlığı<input id="lesson-title" class="field" required></label>
             <label>Video URL (isteğe bağlı)<input id="lesson-video" class="field" placeholder="YouTube bağlantısı"></label><label>Ders metni<textarea id="lesson-content" class="field" rows="5" required></textarea></label>
-            <label>Sıra<input id="lesson-order" type="number" class="field" value="1"></label><button class="btn btn-primary">Dersi kaydet</button></form></div><div class="panel"><h3>Ders listesi</h3><div id="admin-lessons-list"></div></div></div>
+            <label>Sıra<input id="lesson-order" type="number" class="field" value="1"></label><label>Ders süresi (dakika)<input id="lesson-duration" type="number" min="1" class="field" value="10" required></label><button class="btn btn-primary">Dersi kaydet</button></form></div><div class="panel"><h3>Ders listesi</h3><div id="admin-lessons-list"></div></div></div>
           <div id="admin-tab-questions" class="admin-pane"><div class="panel"><h3>Sınav sorusu ekle</h3><form id="question-form" class="stack">
             <label>Eğitim<select id="question-course" class="field" required></select></label><label>Soru<textarea id="question-text" class="field" required></textarea></label>
             <div class="form-grid"><label>A şıkkı<input id="opt-a" class="field" required></label><label>B şıkkı<input id="opt-b" class="field" required></label><label>C şıkkı<input id="opt-c" class="field" required></label><label>D şıkkı<input id="opt-d" class="field" required></label></div>
@@ -153,12 +153,12 @@
   <dialog id="login-dialog" class="dialog"><form id="login-form" class="stack"><button type="button" class="dialog-close" data-close="login-dialog">×</button><span class="eyebrow">KATILIMCI GİRİŞİ</span><h2>Hoş geldin</h2><p>İzin listesine eklenmiş e-posta adresin ve kimlik bilginle giriş yap.</p><label>E-posta<input id="login-email" class="field" type="email" required autocomplete="email"></label><label>Şifre<input id="login-password" class="field" type="password" required autocomplete="current-password" minlength="8"></label><label>Kimlik türü<select id="login-identity-type" class="field"><option value="sicil">Sicil</option><option value="tc">T.C. Kimlik</option></select></label><label>Sicil / T.C. No<input id="login-id" class="field" required autocomplete="off"></label><label>Ad Soyad (izin listesindekiyle aynı)<input id="login-name" class="field" autocomplete="name"></label><button class="btn btn-primary" type="submit">Giriş yap</button><button type="button" id="student-register" class="btn btn-soft">İlk kez kayıt ol</button><small class="muted">İlk kez kayıt olduğunda e-posta doğrulaması istenebilir. İzin listesine eklenmek tek başına parola oluşturmaz; önce bu ekrandan hesap kaydı yapılmalıdır.</small></form></dialog>
   <dialog id="admin-dialog" class="dialog"><form id="admin-login-form" class="stack"><button type="button" class="dialog-close" data-close="admin-dialog">×</button><span class="eyebrow">YÖNETİCİ</span><h2>Yönetici oturumu</h2><label>E-posta<input id="admin-email" class="field" type="email" required></label><label>Şifre<input id="admin-password" class="field" type="password" required></label><button class="btn btn-primary">Giriş yap</button><button type="button" id="admin-forgot-password" class="text-btn">Şifremi unuttum</button></form></dialog>
   <dialog id="password-recovery-dialog" class="dialog"><form id="password-recovery-form" class="stack"><span class="eyebrow">HESAP GÜVENLİĞİ</span><h2>Yeni şifre belirle</h2><p>Yönetici hesabın için yeni bir şifre oluştur.</p><label>Yeni şifre<input id="recovery-password" class="field" type="password" minlength="8" autocomplete="new-password" required></label><label>Yeni şifre tekrar<input id="recovery-password-confirm" class="field" type="password" minlength="8" autocomplete="new-password" required></label><button class="btn btn-primary">Şifreyi kaydet</button></form></dialog>
-  <script src="js/1-config.js?v=1.1.4"></script>
-  <script src="js/2-auth-profile.js?v=1.1.4"></script>
-  <script src="js/3-catalog-classroom.js?v=1.1.4"></script>
-  <script src="js/4-quiz-certificate.js?v=1.1.4"></script>
-  <script src="js/5-admin-core.js?v=1.1.4"></script>
-  <script src="js/6-admin-reports.js?v=1.1.4"></script>
-  <script src="js/7-app.js?v=1.1.4"></script>
+  <script src="js/1-config.js?v=1.1.5"></script>
+  <script src="js/2-auth-profile.js?v=1.1.5"></script>
+  <script src="js/3-catalog-classroom.js?v=1.1.5"></script>
+  <script src="js/4-quiz-certificate.js?v=1.1.5"></script>
+  <script src="js/5-admin-core.js?v=1.1.5"></script>
+  <script src="js/6-admin-reports.js?v=1.1.5"></script>
+  <script src="js/7-app.js?v=1.1.5"></script>
 </body>
 </html>
