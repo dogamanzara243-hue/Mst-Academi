@@ -1,8 +1,16 @@
 -- Required natural-key indexes for idempotency and atomic daily-limit enforcement.
 -- If duplicate historical rows exist, resolve them before rerunning this migration.
-create unique index if not exists allowed_students_identity_hash_uidx on public.allowed_students(identity_hash);
+-- identity_hash uses per-record bcrypt salt; do not add a unique index to this column.
 create unique index if not exists lesson_completions_user_course_lesson_uidx on public.lesson_completions(user_id,course_id,lesson_id);
 create unique index if not exists daily_course_usage_user_course_date_uidx on public.daily_course_usage(user_id,course_id,usage_date);
+
+-- Permit participants to edit only their own profile; admin policy remains in force.
+do $
+begin
+ if not exists(select 1 from pg_policies where schemaname='public' and tablename='profiles' and policyname='profiles_update_own') then
+  create policy profiles_update_own on public.profiles for update to authenticated using (id=auth.uid()) with check (id=auth.uid());
+ end if;
+end $;
 
 -- SQL privileges complement (do not replace) the existing RLS policies.
 grant select,insert,update,delete on public.courses,public.lessons,public.modules,public.quiz_questions,public.quiz_answer_keys,public.allowed_students to authenticated;
@@ -20,17 +28,19 @@ as $$ select encode(extensions.digest(upper(trim(coalesce(p_type,'')))||':'||upp
 create or replace function public.admin_add_allowed_student(p_identity_type text,p_identity_number text,p_full_name text,p_user_type text,p_rank text default null,p_email text default null,p_phone text default null)
 returns uuid language plpgsql security definer set search_path=''
 as $$
-declare v_id uuid;
+declare v_id uuid; v_normalized text;
 begin
  if not public.is_admin() then raise exception 'Yönetici yetkisi gerekli'; end if;
- if length(regexp_replace(coalesce(p_identity_number,''),'\s','','g'))<5 then raise exception 'Kimlik numarası geçersiz'; end if;
- insert into public.allowed_students(identity_type,identity_hash,identity_last4,full_name,user_type,rank,email,phone,is_active)
- values(upper(trim(p_identity_type)),public._msa_identity_hash(p_identity_type,p_identity_number),right(regexp_replace(p_identity_number,'\s','','g'),4),trim(p_full_name),p_user_type,nullif(trim(p_rank),''),nullif(trim(p_email),''),nullif(trim(p_phone),''),true)
- returning id into v_id; return v_id;
-exception when unique_violation then
- select id into v_id from public.allowed_students where identity_hash=public._msa_identity_hash(p_identity_type,p_identity_number) limit 1;
- if v_id is null then raise; end if;
- update public.allowed_students set full_name=trim(p_full_name),user_type=p_user_type,rank=nullif(trim(p_rank),''),email=nullif(trim(p_email),''),phone=nullif(trim(p_phone),''),identity_type=upper(trim(p_identity_type)),identity_last4=right(regexp_replace(p_identity_number,'\s','','g'),4),is_active=true where id=v_id;
+ v_normalized=upper(trim(coalesce(p_identity_type,'')))||':'||upper(regexp_replace(coalesce(p_identity_number,''),'\\s','','g'));
+ if length(regexp_replace(coalesce(p_identity_number,''),'\\s','','g'))<5 then raise exception 'Kimlik numarası geçersiz'; end if;
+ select id into v_id from public.allowed_students where identity_hash=extensions.crypt(v_normalized,identity_hash) limit 1;
+ if v_id is null then
+  insert into public.allowed_students(identity_type,identity_hash,identity_last4,full_name,user_type,rank,email,phone,is_active)
+  values(upper(trim(p_identity_type)),public._msa_identity_hash(p_identity_type,p_identity_number),right(regexp_replace(p_identity_number,'\\s','','g'),4),trim(p_full_name),p_user_type,nullif(trim(p_rank),''),nullif(trim(p_email),''),nullif(trim(p_phone),''),true)
+  returning id into v_id;
+ else
+  update public.allowed_students set full_name=trim(p_full_name),user_type=p_user_type,rank=nullif(trim(p_rank),''),email=nullif(trim(p_email),''),phone=nullif(trim(p_phone),''),identity_type=upper(trim(p_identity_type)),identity_last4=right(regexp_replace(p_identity_number,'\\s','','g'),4),is_active=true where id=v_id;
+ end if;
  return v_id;
 end $$;
 
@@ -40,7 +50,7 @@ as $$
 declare a public.allowed_students%rowtype; p public.profiles%rowtype;
 begin
  if auth.uid() is null then raise exception 'Öğrenci oturumu gerekli'; end if;
- select * into a from public.allowed_students where identity_hash=public._msa_identity_hash(p_identity_type,p_identity_number) and is_active=true limit 1;
+ select * into a from public.allowed_students where identity_hash=extensions.crypt(upper(trim(coalesce(p_identity_type,'')))||':'||upper(regexp_replace(coalesce(p_identity_number,''),'\\s','','g')),identity_hash) and is_active=true limit 1;
  if not found then raise exception 'Kimlik bilgisi aktif izin listesinde bulunamadı'; end if;
  if p_full_name is not null and lower(trim(p_full_name))<>lower(trim(a.full_name)) then raise exception 'Ad Soyad izin listesindeki kayıtla eşleşmiyor'; end if;
  insert into public.profiles(id,user_type,identity_type,identity_hash,identity_last4,full_name,rank,email,phone,is_active)
