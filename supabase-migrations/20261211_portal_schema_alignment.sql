@@ -22,8 +22,8 @@ grant select,insert,update on public.support_messages to authenticated;
 create extension if not exists pgcrypto with schema extensions;
 
 create or replace function public._msa_identity_hash(p_type text,p_number text)
-returns text language sql immutable security definer set search_path=''
-as $$ select encode(extensions.digest(upper(trim(coalesce(p_type,'')))||':'||upper(regexp_replace(coalesce(p_number,''),'\s','','g')),'sha256'),'hex'); $$;
+returns text language sql volatile security definer set search_path=''
+as $$ select extensions.crypt(upper(trim(coalesce(p_type,'')))||':'||upper(regexp_replace(coalesce(p_number,''),'\s','','g')),extensions.gen_salt('bf',12)); $$;
 
 create or replace function public.admin_add_allowed_student(p_identity_type text,p_identity_number text,p_full_name text,p_user_type text,p_rank text default null,p_email text default null,p_phone text default null)
 returns uuid language plpgsql security definer set search_path=''
@@ -31,15 +31,15 @@ as $$
 declare v_id uuid; v_normalized text;
 begin
  if not public.is_admin() then raise exception 'Yönetici yetkisi gerekli'; end if;
- v_normalized=upper(trim(coalesce(p_identity_type,'')))||':'||upper(regexp_replace(coalesce(p_identity_number,''),'\\s','','g'));
- if length(regexp_replace(coalesce(p_identity_number,''),'\\s','','g'))<5 then raise exception 'Kimlik numarası geçersiz'; end if;
+ v_normalized=upper(trim(coalesce(p_identity_type,'')))||':'||upper(regexp_replace(coalesce(p_identity_number,''),'\s','','g'));
+ if length(regexp_replace(coalesce(p_identity_number,''),'\s','','g'))<5 then raise exception 'Kimlik numarası geçersiz'; end if;
  select id into v_id from public.allowed_students where identity_hash=extensions.crypt(v_normalized,identity_hash) limit 1;
  if v_id is null then
   insert into public.allowed_students(identity_type,identity_hash,identity_last4,full_name,user_type,rank,email,phone,is_active)
-  values(upper(trim(p_identity_type)),public._msa_identity_hash(p_identity_type,p_identity_number),right(regexp_replace(p_identity_number,'\\s','','g'),4),trim(p_full_name),p_user_type,nullif(trim(p_rank),''),nullif(trim(p_email),''),nullif(trim(p_phone),''),true)
+  values(upper(trim(p_identity_type)),public._msa_identity_hash(p_identity_type,p_identity_number),right(regexp_replace(p_identity_number,'\s','','g'),4),trim(p_full_name),p_user_type,nullif(trim(p_rank),''),nullif(trim(p_email),''),nullif(trim(p_phone),''),true)
   returning id into v_id;
  else
-  update public.allowed_students set full_name=trim(p_full_name),user_type=p_user_type,rank=nullif(trim(p_rank),''),email=nullif(trim(p_email),''),phone=nullif(trim(p_phone),''),identity_type=upper(trim(p_identity_type)),identity_last4=right(regexp_replace(p_identity_number,'\\s','','g'),4),is_active=true where id=v_id;
+  update public.allowed_students set full_name=trim(p_full_name),user_type=p_user_type,rank=nullif(trim(p_rank),''),email=nullif(trim(p_email),''),phone=nullif(trim(p_phone),''),identity_type=upper(trim(p_identity_type)),identity_last4=right(regexp_replace(p_identity_number,'\s','','g'),4),is_active=true where id=v_id;
  end if;
  return v_id;
 end $$;
@@ -50,7 +50,7 @@ as $$
 declare a public.allowed_students%rowtype; p public.profiles%rowtype;
 begin
  if auth.uid() is null then raise exception 'Öğrenci oturumu gerekli'; end if;
- select * into a from public.allowed_students where identity_hash=extensions.crypt(upper(trim(coalesce(p_identity_type,'')))||':'||upper(regexp_replace(coalesce(p_identity_number,''),'\\s','','g')),identity_hash) and is_active=true limit 1;
+ select * into a from public.allowed_students where identity_hash=extensions.crypt(upper(trim(coalesce(p_identity_type,'')))||':'||upper(regexp_replace(coalesce(p_identity_number,''),'\s','','g')),identity_hash) and is_active=true limit 1;
  if not found then raise exception 'Kimlik bilgisi aktif izin listesinde bulunamadı'; end if;
  if p_full_name is not null and lower(trim(p_full_name))<>lower(trim(a.full_name)) then raise exception 'Ad Soyad izin listesindeki kayıtla eşleşmiyor'; end if;
  insert into public.profiles(id,user_type,identity_type,identity_hash,identity_last4,full_name,rank,email,phone,is_active)
