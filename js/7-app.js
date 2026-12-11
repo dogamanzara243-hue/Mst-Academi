@@ -1,3 +1,4 @@
+document.getElementById("student-form")?.addEventListener("submit",e=>{e.preventDefault();saveAllowedStudent(e).catch(err=>{console.error("İzin listesi kaydı başarısız:",err);toast("Kullanıcı kaydedilemedi: "+(err?.message||String(err)),true);});});
 document.addEventListener("click",e=>{const target=e.target instanceof Element?e.target:null;const tab=target?.closest("[data-admin-tab]");if(tab){e.preventDefault();switchAdminTab(tab.dataset.adminTab);}});
 document.addEventListener("DOMContentLoaded",async()=>{document.getElementById("year").textContent=new Date().getFullYear();initSupabase();renderSession();
  document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",async()=>{const v=b.dataset.view;if(v==="admin"){showView(v);await showAdmin();}else{showView(v);if(v==="courses")await loadCourses();if(v==="my-certs")await showMyCertificates();}}));
@@ -14,7 +15,7 @@ document.addEventListener("DOMContentLoaded",async()=>{document.getElementById("
  document.getElementById("login-form").onsubmit=loginStudent;document.getElementById("student-register")?.addEventListener("click",registerStudent);document.getElementById("profile-form").onsubmit=saveProfile;document.getElementById("contact-form").onsubmit=submitContact;document.getElementById("verify-form").onsubmit=verifyCertificate;
  document.getElementById("course-search").oninput=filterCourses;document.getElementById("category-filter").onchange=filterCourses;
  document.getElementById("admin-login-open").onclick=openAdminDialog;document.getElementById("admin-login-form").onsubmit=adminLogin;document.getElementById("admin-forgot-password").onclick=sendAdminPasswordReset;document.getElementById("password-recovery-form").onsubmit=saveRecoveredPassword;initPasswordRecovery();
- document.getElementById("course-form").onsubmit=saveCourse;document.getElementById("lesson-form").onsubmit=saveLesson;document.getElementById("question-form").onsubmit=saveQuestion;document.getElementById("student-form").onsubmit=saveAllowedStudent;
+ document.getElementById("course-form").onsubmit=saveCourse;document.getElementById("lesson-form").onsubmit=saveLesson;document.getElementById("question-form").onsubmit=saveQuestion;
  document.getElementById("course-form-reset").onclick=()=>{document.getElementById("course-form").reset();document.getElementById("admin-course-id").value="";};
  document.getElementById("report-course").onchange=loadProgressReport;document.getElementById("print-report").onclick=printReport;
  document.addEventListener("click",e=>{const card=e.target.closest("[data-course]");if(card)openCourse(card.dataset.course);});
