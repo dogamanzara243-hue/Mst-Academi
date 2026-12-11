@@ -1,3 +1,15 @@
+-- Required natural-key indexes for idempotency and atomic daily-limit enforcement.
+-- If duplicate historical rows exist, resolve them before rerunning this migration.
+create unique index if not exists allowed_students_identity_hash_uidx on public.allowed_students(identity_hash);
+create unique index if not exists lesson_completions_user_course_lesson_uidx on public.lesson_completions(user_id,course_id,lesson_id);
+create unique index if not exists daily_course_usage_user_course_date_uidx on public.daily_course_usage(user_id,course_id,usage_date);
+
+-- SQL privileges complement (do not replace) the existing RLS policies.
+grant select,insert,update,delete on public.courses,public.lessons,public.modules,public.quiz_questions,public.quiz_answer_keys,public.allowed_students to authenticated;
+grant select,update on public.profiles to authenticated;
+grant select on public.lesson_completions,public.daily_course_usage,public.quiz_attempts,public.certificates,public.enrollments to authenticated;
+grant select,insert,update on public.support_messages to authenticated;
+
 -- Msb-Academi additive migration; run in Supabase SQL Editor. No existing rows/tables are deleted.
 create extension if not exists pgcrypto with schema extensions;
 
