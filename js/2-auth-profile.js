@@ -1,8 +1,54 @@
 /* Öğrenci oturumu Supabase Auth + izin listesi eşleştirmesiyle kurulur. */
 function openLogin(){document.getElementById("login-dialog").showModal();}
 async function attachStudentIdentity(){const type=document.getElementById("login-identity-type").value,number=normalizeId(document.getElementById("login-id").value),name=document.getElementById("login-name").value.trim();if(!number)return toast("Sicil/T.C. numaranı gir.",true);const {data,error}=await sb.rpc("link_student_profile",{p_identity_type:type,p_identity_number:number,p_full_name:name||null});if(error)return toast("Katılımcı eşleştirmesi yapılamadı: "+error.message,true);student=data;renderSession();document.getElementById("login-dialog").close();toast("Katılımcı oturumu açıldı.");await loadCourses();showView("courses");}
-async function loginStudent(e){e.preventDefault();if(!sb)return toast("Veritabanı bağlantısı yok.",true);const email=document.getElementById("login-email").value.trim().toLowerCase(),password=document.getElementById("login-password").value;if(!email||!password)return toast("E-posta ve şifre zorunludur.",true);const {error}=await sb.auth.signInWithPassword({email,password});if(error)return toast("Giriş başarısız: "+error.message,true);await attachStudentIdentity();}
-async function registerStudent(){const email=document.getElementById("login-email").value.trim().toLowerCase(),password=document.getElementById("login-password").value;if(!email||password.length<8)return toast("Kayıt için e-posta ve en az 8 karakterli şifre gir.",true);const {data,error}=await sb.auth.signUp({email,password});if(error)return toast("Hesap oluşturulamadı: "+error.message,true);if(!data.session){toast("Hesap oluşturuldu. E-posta doğrulamasını tamamla, ardından giriş yapıp kimlik eşleştirmesini bitir.");return;}await attachStudentIdentity();}
+async function loginStudent(e){
+ e.preventDefault();
+ if(!sb)return toast("Veritabanı bağlantısı kurulamadı. Sayfayı yenileyip tekrar dene.",true);
+ const email=document.getElementById("login-email").value.trim().toLowerCase();
+ const password=document.getElementById("login-password").value;
+ if(!email||!password)return toast("E-posta ve şifre alanlarını doldur.",true);
+ if(!document.getElementById("login-id").value.trim())return toast("Sicil / T.C. numaranı da gir.",true);
+ const {error}=await sb.auth.signInWithPassword({email,password});
+ if(error){
+  const msg=error.message||"";
+  if(/email not confirmed/i.test(msg))return toast("E-posta henüz doğrulanmamış. Gelen kutundaki Supabase doğrulama bağlantısını aç.",true);
+  if(/invalid login credentials/i.test(msg))return toast("E-posta veya şifre hatalı. İlk kez kayıt olduysan önce e-postanı doğrula.",true);
+  return toast("Giriş başarısız: "+msg,true);
+ }
+ await attachStudentIdentity();
+}
+async function registerStudent(){
+ if(!sb)return toast("Veritabanı bağlantısı kurulamadı. Sayfayı yenileyip tekrar dene.",true);
+ const email=document.getElementById("login-email").value.trim().toLowerCase();
+ const password=document.getElementById("login-password").value;
+ const identity=document.getElementById("login-id").value.trim();
+ if(!email)return toast("Önce e-posta adresini yaz.",true);
+ if(password.length<8)return toast("Şifre belirle: En az 8 karakter olmalı.",true);
+ if(!identity)return toast("Kayıt öncesinde Sicil / T.C. numaranı da yaz.",true);
+ const button=document.getElementById("student-register");
+ if(button){button.disabled=true;button.textContent="Hesap oluşturuluyor…";}
+ try{
+  const {data,error}=await sb.auth.signUp({
+   email,
+   password,
+   options:{emailRedirectTo:window.location.origin+window.location.pathname}
+  });
+  if(error){
+   const msg=error.message||"";
+   if(/already registered|already exists/i.test(msg))return toast("Bu e-posta ile hesap zaten var. E-posta ve şifrenle normal Giriş yap bölümünü kullan.",true);
+   return toast("Hesap oluşturulamadı: "+msg,true);
+  }
+  if(!data.session){
+   toast("Hesap oluşturuldu. E-posta kutunu (gerekiyorsa Gereksiz/Spam klasörünü) kontrol et ve doğrulama bağlantısına bas. Sonra aynı e-posta ve şifreyle Giriş yap.");
+   return;
+  }
+  await attachStudentIdentity();
+ }catch(err){
+  toast("Kayıt sırasında beklenmeyen hata: "+(err?.message||String(err)),true);
+ }finally{
+  if(button){button.disabled=false;button.textContent="İlk kez kayıt ol";}
+ }
+}
 async function restoreStudentSession(){const {data,error}=await sb.auth.getSession();if(error||!data?.session)return;const {data:p}=await sb.from("profiles").select("id,full_name,rank,user_type,email,phone,identity_type,identity_last4").eq("id",data.session.user.id).maybeSingle();if(p){student=p;renderSession();}}
 function renderSession(){const side=document.getElementById("side-user"),login=document.getElementById("login-open"),logout=document.getElementById("logout"),top=document.getElementById("top-login");if(student){side.textContent=student.full_name+" · "+(student.identity_type||"Katılımcı")+" ••••"+(student.identity_last4||"");login.classList.add("hidden");logout.classList.remove("hidden");top.classList.add("hidden");}else{side.textContent="Misafir kullanıcı";login.classList.remove("hidden");logout.classList.add("hidden");top.classList.remove("hidden");}fillProfile();}
 async function logoutStudent(){await sb.auth.signOut();student=null;renderSession();toast("Oturum kapatıldı.");showView("home");}
