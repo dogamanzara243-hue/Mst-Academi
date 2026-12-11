@@ -1,4 +1,4 @@
-document.addEventListener("DOMContentLoaded",async()=>{document.getElementById("year").textContent=new Date().getFullYear();initSupabase();renderSession();await restoreStudentSession();
+document.addEventListener("DOMContentLoaded",async()=>{document.getElementById("year").textContent=new Date().getFullYear();initSupabase();renderSession();
  document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",async()=>{const v=b.dataset.view;if(v==="admin"){showView(v);await showAdmin();}else{showView(v);if(v==="courses")await loadCourses();if(v==="my-certs")await showMyCertificates();}}));
  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{showView(b.dataset.go);if(b.dataset.go==="courses")loadCourses();});
  const sidebar=document.getElementById("sidebar"),menuToggle=document.getElementById("menu-toggle"),sidebarBackdrop=document.getElementById("sidebar-backdrop");
@@ -18,5 +18,6 @@ document.addEventListener("DOMContentLoaded",async()=>{document.getElementById("
  document.getElementById("course-form-reset").onclick=()=>{document.getElementById("course-form").reset();document.getElementById("admin-course-id").value="";};
  document.getElementById("report-course").onchange=loadProgressReport;document.getElementById("print-report").onclick=printReport;
  document.addEventListener("click",e=>{const card=e.target.closest("[data-course]");if(card)openCourse(card.dataset.course);});
+ try{await restoreStudentSession();}catch(err){console.error("Öğrenci oturumu geri yüklenemedi:",err);}
  await loadCourses();const params=new URLSearchParams(location.search);if(params.get("cert")){document.getElementById("verify-code").value=params.get("cert");showView("verify");document.getElementById("verify-form").requestSubmit();}
 });
