@@ -195,3 +195,15 @@
 .org-unit-members li{padding:5px 0}
 .org-unit-members .text-btn{margin-left:8px}
 @media(max-width:760px){.org-unit-layout{grid-template-columns:1fr}.org-unit-head{align-items:flex-start}}
+
+
+/* Zorunlu eğitim atamaları */
+.mandatory-training-panel{margin-top:16px}
+.mandatory-training-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.mandatory-training-item:last-child{border-bottom:0}
+.mandatory-training-item>div{display:flex;flex-direction:column;gap:4px}
+.mandatory-training-item small{color:var(--muted)}
+.mandatory-training-item .progress-track{grid-column:1/-1}
+.mandatory-training-item>small{grid-column:1}
+.mandatory-training-item>button{grid-column:2;grid-row:3}
+@media(max-width:640px){.mandatory-training-item{grid-template-columns:1fr}.mandatory-training-item>button{grid-column:1;grid-row:auto}.mandatory-training-item>small{grid-column:1}}
