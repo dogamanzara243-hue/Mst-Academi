@@ -96,6 +96,7 @@ async function startQuiz() {
             ? "Tebrikler, sınavı başarıyla geçtin. Belgeni şimdi oluşturabilirsin."
             : "Bu kez geçme notuna ulaşamadın. Kalan sınav hakkın: " + Number(result.remaining ?? 0)
         }</p>
+        ${result.passed ? `<form id="course-evaluation-form" class="stack evaluation-form"><h3>Eğitim değerlendirmesi</h3><p class="muted">Görüşlerin eğitimlerin geliştirilmesine katkı sağlar.</p><label>Eğitim içeriği <select name="content_rating" class="field" required><option value="">Puan seç</option><option value="5">5 - Çok iyi</option><option value="4">4 - İyi</option><option value="3">3 - Orta</option><option value="2">2 - Geliştirilmeli</option><option value="1">1 - Yetersiz</option></select></label><label>Anlatım ve sunum <select name="delivery_rating" class="field" required><option value="">Puan seç</option><option value="5">5 - Çok iyi</option><option value="4">4 - İyi</option><option value="3">3 - Orta</option><option value="2">2 - Geliştirilmeli</option><option value="1">1 - Yetersiz</option></select></label><label>Genel memnuniyet <select name="overall_rating" class="field" required><option value="">Puan seç</option><option value="5">5 - Çok iyi</option><option value="4">4 - İyi</option><option value="3">3 - Orta</option><option value="2">2 - Geliştirilmeli</option><option value="1">1 - Yetersiz</option></select></label><label>Görüş ve öneriler (isteğe bağlı)<textarea name="comment" class="field" rows="3" maxlength="2000"></textarea></label><button class="btn btn-soft" type="submit">Değerlendirmeyi gönder</button></form>` : ""}
         <div class="actions" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
           <button type="button" class="btn btn-primary" id="quiz-return">Dersliğe dön</button>
           ${result.passed ? '<button type="button" class="btn btn-gold" id="issue-cert">Belge oluştur</button>' : ""}
@@ -105,7 +106,21 @@ async function startQuiz() {
 
     document.getElementById("quiz-return").onclick = () => renderClassroom(0);
     document.getElementById("issue-cert")?.addEventListener("click", issueCertificate);
+    const evaluationForm = document.getElementById("course-evaluation-form");
+    if (evaluationForm) evaluationForm.onsubmit = e => submitCourseEvaluation(e, currentCourse.id);
   };
+}
+
+async function submitCourseEvaluation(event, courseId) {
+  event.preventDefault();
+  if (!student || !courseId) return toast("Değerlendirme için katılımcı girişi gerekli.", true);
+  const form = event.currentTarget;
+  const values = new FormData(form);
+  const payload = { user_id: student.id, course_id: courseId, content_rating: Number(values.get("content_rating")), delivery_rating: Number(values.get("delivery_rating")), overall_rating: Number(values.get("overall_rating")), comment: String(values.get("comment") || "").trim() || null };
+  const { error } = await sb.from("course_evaluations").upsert(payload, { onConflict: "user_id,course_id" });
+  if (error) return toast("Değerlendirme kaydedilemedi: " + error.message, true);
+  form.innerHTML = '<p class="status-good">Değerlendirmen kaydedildi. Katkın için teşekkür ederiz.</p>';
+  toast("Eğitim değerlendirmen kaydedildi.");
 }
 
 async function issueCertificate() {
