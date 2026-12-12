@@ -172,7 +172,9 @@
 
   async function updateQuestionCount(){
     const courseId=selectedCourse(),label=$("question-paper-count");
-    if(!courseId||!label)return;
+    if(!label)return;
+    if(!courseId){label.textContent="Eğitim seçildiğinde kayıtlı soru sayısı burada gösterilir.";return;}
+    if(typeof sb==="undefined" || !sb){label.textContent="Soru sayısını görmek için veritabanı bağlantısı bekleniyor.";return;}
     const {count,error}=await sb.from("quiz_questions").select("id",{count:"exact",head:true}).eq("course_id",courseId);
     label.textContent=error?"Soru sayısı alınamadı.":"Bu eğitimde "+count+" kayıtlı soru bulunuyor.";
   }
