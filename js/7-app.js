@@ -33,6 +33,7 @@ document.addEventListener("click", e => {
     e.preventDefault();
     switchAdminTab(tab.dataset.adminTab);
     if (tab.dataset.adminTab === "announcements" && typeof loadAdminAnnouncements === "function") loadAdminAnnouncements();
+    if (tab.dataset.adminTab === "notifications" && typeof loadAdminNotifications === "function") loadAdminNotifications();
     if (tab.dataset.adminTab === "reports" && typeof loadProgressReport === "function") loadProgressReport();
   }
 });
@@ -54,7 +55,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         showView(v);
         if (v === "courses") await loadCourses();
         if (v === "my-certs") await showMyCertificates();
-        if (v === "dashboard") await showStudentDashboard();
+        if (v === "dashboard") { await showStudentDashboard(); if (typeof loadStudentNotifications === "function") await loadStudentNotifications(); }
       }
     });
   });
@@ -63,7 +64,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     b.onclick = () => {
       showView(b.dataset.go);
       if (b.dataset.go === "courses") loadCourses();
-      if (b.dataset.go === "dashboard") showStudentDashboard();
+      if (b.dataset.go === "dashboard") { showStudentDashboard(); if (typeof loadStudentNotifications === "function") loadStudentNotifications(); }
       if (b.dataset.go === "my-certs") showMyCertificates();
     };
   });
@@ -151,6 +152,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       document.getElementById("admin-course-id").value = "";
     };
   }
+
+  const notificationForm = document.getElementById("notification-form");
+  if (notificationForm) notificationForm.onsubmit = sendAdminNotification;
+  const notificationRefresh = document.getElementById("notifications-refresh");
+  if (notificationRefresh) notificationRefresh.onclick = loadStudentNotifications;
 
   const announcementForm = document.getElementById("announcement-form");
   const announcementReset = document.getElementById("announcement-reset");
