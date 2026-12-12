@@ -333,16 +333,22 @@ async function addApplicantToAllowList(id) {
   if (!details) return toast("Başvuruda geçerli kimlik bilgisi bulunamadı.", true);
   if (applicant.status === "Onaylandi") return toast("Bu başvuru zaten işleme alınmış.", true);
 
+  const selectedType = document.getElementById("applicant-identity-type-" + id)?.value || details.identityType;
+  const selectedNumber = normalizeId(document.getElementById("applicant-identity-number-" + id)?.value || "");
+  if (!["tc", "sicil"].includes(selectedType)) return toast("Geçerli bir kimlik türü seçmelisin.", true);
+  if (!selectedNumber) return toast("Kimlik numarası boş olamaz.", true);
+  if (!confirm("Bu başvuru " + (selectedType === "tc" ? "T.C. Kimlik" : "Sicil") + " türü ve girilen numarayla izin listesine eklenecek. Bilgileri kontrol ettin mi?")) return;
+
   let internalEmail;
   try {
-    internalEmail = await identityLoginEmail(details.identityType, details.identityNumber);
+    internalEmail = await identityLoginEmail(selectedType, selectedNumber);
   } catch (err) {
     return toast(err.message || "Hesap kodu oluşturulamadı.", true);
   }
 
   const { error } = await sb.rpc("admin_add_allowed_student", {
-    p_identity_type: details.identityType,
-    p_identity_number: details.identityNumber,
+    p_identity_type: selectedType,
+    p_identity_number: selectedNumber,
     p_full_name: applicant.full_name,
     p_rank: null,
     p_user_type: "corporate",
@@ -464,12 +470,23 @@ async function loadAdminData() {
             <div class="admin-row">
               <div>
                 <b>${esc(x.full_name)}</b>
-                <small>${esc(x.topic)} · ${esc(details?.identityType === "tc" ? "T.C. Kimlik" : details?.identityType === "sicil" ? "Sicil" : "Kimlik bilgisi yok")}${details?.identityNumber ? ": " + esc(details.identityNumber) : ""}${details?.phone ? " · Tel: " + esc(details.phone) : ""}</small>
+                <small>${esc(x.topic)} · Başvurudaki kimlik: ${esc(details?.identityType === "tc" ? "T.C. Kimlik" : details?.identityType === "sicil" ? "Sicil" : "Kimlik bilgisi yok")}${details?.identityNumber ? " · " + esc(details.identityNumber) : ""}${details?.phone ? " · Tel: " + esc(details.phone) : ""}</small>
                 <small>${esc(details?.message || x.message || "")}</small>
+                ${details && status !== "Onaylandi" ? `<div class="form-grid" style="margin-top:10px">
+                  <label>İzin listesine eklenecek kimlik türü
+                    <select id="applicant-identity-type-${esc(x.id)}" class="field">
+                      <option value="sicil" ${details.identityType === "sicil" ? "selected" : ""}>Sicil</option>
+                      <option value="tc" ${details.identityType === "tc" ? "selected" : ""}>T.C. Kimlik</option>
+                    </select>
+                  </label>
+                  <label>Kimlik numarası
+                    <input id="applicant-identity-number-${esc(x.id)}" class="field" value="${esc(details.identityNumber)}" autocomplete="off" autocapitalize="characters" spellcheck="false">
+                  </label>
+                </div>` : ""}
               </div>
               <div>
                 <span>${esc(status)}</span>
-                ${details && status !== "Onaylandi" ? `<button type="button" class="small-btn" data-add-applicant="${esc(x.id)}">İzin Listesine Ekle</button>` : ""}
+                ${details && status !== "Onaylandi" ? `<button type="button" class="small-btn" data-add-applicant="${esc(x.id)}">Kontrol Et ve İzin Listesine Ekle</button>` : ""}
               </div>
             </div>`;
         })
