@@ -55,3 +55,15 @@
 .notification-card.is-unread{border-left:3px solid #d1a44f;padding-left:12px}
 .notification-card.is-read{opacity:.78}
 @media(max-width:760px){.notification-card{align-items:flex-start;flex-direction:column}.notification-card .small-btn{align-self:flex-start}}
+
+
+/* Eğitim değerlendirme arayüzü */
+.evaluation-form{margin:18px 0;padding:16px;border:1px solid var(--line);border-radius:12px;background:#f8fafb}
+.evaluation-form h3{margin:0 0 4px;color:#1b344b}
+.evaluation-summary{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px;margin-bottom:12px;background:#f4f6f8;border-radius:10px;color:#30465a;font-size:12px}
+.evaluation-admin-card{padding:14px 0;border-bottom:1px solid var(--line)}
+.evaluation-admin-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.evaluation-admin-head small{color:var(--muted);font-size:10px}
+.evaluation-scores{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0;color:#536577;font-size:11px}
+.evaluation-scores b{color:#17334b}
+.evaluation-admin-card p{font-size:11px;line-height:1.7;color:#536577;white-space:pre-wrap;margin:6px 0}
