@@ -59,13 +59,13 @@
     const saveButton=$("bulk-question-save");
     saveButton.disabled=true;
     saveButton.textContent="Sorular kaydediliyor…";
+    let saved=0;
     try {
       const {data:lastRows,error:lastError}=await sb.from("quiz_questions")
         .select("order_no").eq("course_id",courseId)
         .order("order_no",{ascending:false}).limit(1);
       if(lastError) throw lastError;
       let nextOrder=(Number(lastRows?.[0]?.order_no)||0)+1;
-      let saved=0;
       for(const q of questions){
         const {data:row,error}=await sb.from("quiz_questions").insert({
           course_id:q.course_id,question_text:q.question_text,
@@ -88,7 +88,7 @@
       if(typeof loadAdminData==="function") await loadAdminData();
       notify(saved+" soru başarıyla kaydedildi.");
     } catch(error) {
-      notify("Toplu kayıt "+(typeof saved!=="undefined"?saved:0)+" soruda kaldı. Hata: "+(error.message||error),true);
+      notify("Toplu kayıt "+saved+" soruda tamamlandı; kalan sorular kaydedilemedi. Hata: "+(error.message||error),true);
     } finally {
       saveButton.textContent="Toplu soruları kaydet";
       if($("bulk-question-fields").children.length) saveButton.disabled=false;
