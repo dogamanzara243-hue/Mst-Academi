@@ -20,6 +20,7 @@
         <button data-view="dashboard" class="nav-link">▦ <span>Katılımcı Paneli</span></button>
         <button data-view="courses" class="nav-link">▤ <span>Eğitim Kataloğu</span></button>
         <button data-view="calendar" class="nav-link">▦ <span>Eğitim Takvimi</span></button>
+        <button data-view="resources" class="nav-link">▧ <span>Doküman Merkezi</span></button>
         <button data-view="my-certs" class="nav-link">✧ <span>Belgelerim</span></button>
         <button data-view="verify" class="nav-link">✓ <span>Belge Doğrulama</span></button>
         <button data-view="contact" class="nav-link">✉ <span>Başvuru / İletişim</span></button>
@@ -71,6 +72,12 @@
       <section id="view-calendar" class="view">
         <div class="page-intro"><span class="eyebrow">PLANLAMA VE ORGANİZASYON</span><h2>Eğitim Takvimi</h2><p>Yayınlanan eğitim planlarını, tarihlerini ve başvuru son günlerini takip et.</p></div>
         <div id="public-training-calendar"><div class="panel"><p class="muted">Eğitim takvimi yükleniyor…</p></div></div><div class="panel"><h3>Katıldığım eğitim planları</h3><div id="student-training-attendance"><p class="muted">Katılım bilgileriniz burada görüntülenir.</p></div></div>
+      </section>
+
+      <section id="view-resources" class="view">
+        <div class="page-intro"><span class="eyebrow">BİLGİ VE KAYNAK MERKEZİ</span><h2>Doküman ve Kaynak Merkezi</h2><p>Eğitim dokümanlarına, yönergelere ve faydalı kaynaklara tek noktadan ulaş.</p></div>
+        <div class="resource-toolbar"><input id="resource-search" class="field" type="search" placeholder="Doküman veya açıklama ara…"><select id="resource-category-filter" class="field"><option value="">Tüm kategoriler</option></select><select id="resource-course-filter" class="field"><option value="">Tüm eğitimler</option></select></div>
+        <div id="public-resources" class="resource-grid"><div class="panel"><p class="muted">Kaynaklar yükleniyor…</p></div></div>
       </section>
 
       <section id="view-course" class="view">
@@ -127,7 +134,7 @@
         <div id="admin-gate" class="narrow panel"><span class="eyebrow">YÖNETİM</span><h2>Yönetici Paneli</h2><p>Yönetim işlemleri için yetkili yönetici hesabıyla oturum açmalısın.</p><button id="admin-login-open" class="btn btn-primary">Yönetici girişi</button></div>
         <div id="admin-content" class="hidden">
           <div class="page-intro"><span class="eyebrow">SİSTEM YÖNETİMİ</span><h2>Yönetim Paneli</h2><p>Eğitim içeriklerini, katılımcıları ve raporları yönet.</p></div>
-          <div class="admin-tabs"><button type="button" data-admin-tab="courses" class="active">Eğitimler</button><button type="button" data-admin-tab="lessons">Dersler</button><button type="button" data-admin-tab="questions">Sınav Soruları</button><button type="button" data-admin-tab="students">İzin Listesi</button><button type="button" data-admin-tab="applications">Başvurular</button><button type="button" data-admin-tab="announcements">Duyurular</button><button type="button" data-admin-tab="notifications">Bildirimler</button><button type="button" data-admin-tab="calendar">Eğitim Takvimi / Devam</button><button type="button" data-admin-tab="evaluations">Değerlendirmeler</button><button type="button" data-admin-tab="reports">Raporlar</button></div>
+          <div class="admin-tabs"><button type="button" data-admin-tab="courses" class="active">Eğitimler</button><button type="button" data-admin-tab="lessons">Dersler</button><button type="button" data-admin-tab="questions">Sınav Soruları</button><button type="button" data-admin-tab="students">İzin Listesi</button><button type="button" data-admin-tab="applications">Başvurular</button><button type="button" data-admin-tab="announcements">Duyurular</button><button type="button" data-admin-tab="notifications">Bildirimler</button><button type="button" data-admin-tab="calendar">Eğitim Takvimi / Devam</button><button type="button" data-admin-tab="resources">Doküman Merkezi</button><button type="button" data-admin-tab="evaluations">Değerlendirmeler</button><button type="button" data-admin-tab="reports">Raporlar</button></div>
           <div id="admin-tab-courses" class="admin-pane active">
             <div class="panel"><h3>Yeni eğitim oluştur / düzenle</h3><form id="course-form" class="form-grid">
               <input type="hidden" id="admin-course-id">
@@ -173,6 +180,7 @@
             </div>
             <div class="panel"><h3>Planlanan eğitimler</h3><div id="admin-training-events"><p class="muted">Yükleniyor…</p></div></div><div class="panel"><h3>Katılım ve devam takibi</h3><p class="muted">Eğitim seçerek kayıtlı katılımcıların devam durumlarını işaretleyebilirsiniz.</p><label>Eğitim planı<select id="attendance-event-select" class="field"><option value="">Eğitim planı seçin</option></select></label><div id="admin-attendance-list"><p class="muted">Önce bir eğitim planı seçin.</p></div></div>
           </div>
+          <div id="admin-tab-resources" class="admin-pane"><div class="panel"><h3>Doküman / kaynak ekle ve düzenle</h3><form id="resource-form" class="form-grid"><input type="hidden" id="resource-id"><label class="span-2">Başlık<input id="resource-title" class="field" maxlength="180" required></label><label>Kategori<input id="resource-category" class="field" maxlength="80" placeholder="Örn. Yönerge, Sunum, Rehber" required></label><label>Eğitim<select id="resource-course" class="field"><option value="">Genel kaynak</option></select></label><label class="span-2">Doküman / kaynak bağlantısı<input id="resource-url" class="field" type="url" placeholder="https://…" required></label><label class="span-2">Açıklama<textarea id="resource-description" class="field" rows="3" maxlength="2000"></textarea></label><label><input id="resource-published" type="checkbox" checked> Katılımcılara yayımla</label><div class="span-2 actions"><button class="btn btn-primary">Kaynağı kaydet</button><button type="button" id="resource-reset" class="btn btn-soft">Formu temizle</button></div></form></div><div class="panel"><h3>Kayıtlı kaynaklar</h3><div id="admin-resources-list"><p class="muted">Kaynaklar yükleniyor…</p></div></div></div>
           <div id="admin-tab-evaluations" class="admin-pane">
             <div class="panel">
               <div class="section-head"><div><h3>Değerlendirme analiz raporu</h3><p class="muted">Tüm değerlendirmeleri filtrele, karşılaştır ve dışa aktar.</p></div><div class="report-actions"><button id="evaluation-export-csv" class="btn btn-soft" type="button">Excel / CSV indir</button><button id="evaluation-print" class="btn btn-primary" type="button">Raporu yazdır / PDF</button></div></div>
@@ -212,6 +220,7 @@
   <script src="js/12-training-calendar.js?v=1.1.0"></script>
   <script src="js/13-attendance.js?v=1.0.0"></script>
   <script src="js/14-development-card.js?v=1.0.0"></script>
+  <script src="js/15-resource-center.js?v=1.0.0"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </body>
 </html>
