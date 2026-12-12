@@ -198,7 +198,7 @@ async function submitContact(e) {
     email: (document.getElementById("contact-email")?.value || "").trim() || null,
     topic: document.getElementById("contact-topic")?.value || "Diğer",
     message: (document.getElementById("contact-message")?.value || "").trim(),
-    status: "Beklemede"
+    status: "Bekliyor"
   };
   if (!payload.full_name || !payload.message) return toast("Ad Soyad ve mesaj zorunludur.", true);
 
