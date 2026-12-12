@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#10243a">
   <meta name="description" content="Msb-Academi çevrimiçi eğitim ve belgelendirme portalı.">
   <title>Msb-Academi | Eğitim Portalı</title>
-  <link rel="stylesheet" href="css/styles.css?v=1.1.0">
+  <link rel="stylesheet" href="css/styles.css?v=1.2.0">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -19,6 +19,7 @@
         <button data-view="home" class="nav-link active">⌂ <span>Ana Sayfa</span></button>
         <button data-view="dashboard" class="nav-link">▦ <span>Katılımcı Paneli</span></button>
         <button data-view="courses" class="nav-link">▤ <span>Eğitim Kataloğu</span></button>
+        <button data-view="calendar" class="nav-link">▦ <span>Eğitim Takvimi</span></button>
         <button data-view="my-certs" class="nav-link">✧ <span>Belgelerim</span></button>
         <button data-view="verify" class="nav-link">✓ <span>Belge Doğrulama</span></button>
         <button data-view="contact" class="nav-link">✉ <span>Başvuru / İletişim</span></button>
@@ -65,6 +66,11 @@
         <div class="page-intro"><span class="eyebrow">ÖĞRENME MERKEZİ</span><h2>Eğitim Kataloğu</h2><p>Yayınlanmış eğitimleri inceleyebilir ve uygun olduğun eğitimlere başlayabilirsin.</p></div>
         <div class="toolbar"><input id="course-search" class="field" placeholder="Eğitim adı veya kategori ara…"><select id="category-filter" class="field"><option value="">Tüm kategoriler</option></select></div>
         <div id="courses-grid" class="course-grid"><div class="loading">Eğitimler yükleniyor…</div></div>
+      </section>
+
+      <section id="view-calendar" class="view">
+        <div class="page-intro"><span class="eyebrow">PLANLAMA VE ORGANİZASYON</span><h2>Eğitim Takvimi</h2><p>Yayınlanan eğitim planlarını, tarihlerini ve başvuru son günlerini takip et.</p></div>
+        <div id="public-training-calendar"><div class="panel"><p class="muted">Eğitim takvimi yükleniyor…</p></div></div>
       </section>
 
       <section id="view-course" class="view">
@@ -150,7 +156,24 @@
           <div id="admin-tab-students" class="admin-pane"><div class="panel"><h3>İzinli kullanıcı ekle</h3><p class="muted">Katılımcı e-postası alınmaz; hesap kodu sicil/T.C. numarasından otomatik üretilir.</p><form id="student-form" class="form-grid"><label>Kimlik türü<select id="allow-identity-type" class="field"><option value="sicil">Sicil</option><option value="tc">T.C. Kimlik</option></select></label><label>Sicil / T.C.<input id="allow-id" class="field" required></label><label>Ad Soyad<input id="allow-name" class="field" required></label><label>Rütbe / Unvan<input id="allow-rank" class="field"></label><label>Kullanıcı türü<select id="allow-type" class="field"><option value="corporate">Kurumsal</option><option value="civil">Sivil</option></select></label><label>Telefon<input id="allow-phone" class="field" type="tel"></label><div class="span-2"><button class="btn btn-primary">İzin listesine ekle</button></div></form></div><div class="panel"><h3>İzin listesi</h3><div id="admin-students-list"></div></div></div>
           <div id="admin-tab-applications" class="admin-pane"><div class="panel"><h3>Gelen başvurular</h3><div id="admin-applications-list"></div></div></div>
           <div id="admin-tab-announcements" class="admin-pane"><div class="panel"><h3>Duyuru oluştur / düzenle</h3><form id="announcement-form" class="stack"><input type="hidden" id="announcement-id"><label>Duyuru başlığı<input id="announcement-title" class="field" maxlength="160" required></label><label>Duyuru içeriği<textarea id="announcement-body" class="field" rows="5" maxlength="8000" required></textarea></label><label>Önem seviyesi<select id="announcement-priority" class="field"><option value="normal">Normal</option><option value="important">Önemli</option><option value="urgent">Acil</option></select></label><label><input id="announcement-published" type="checkbox" checked> Yayımla</label><div class="actions"><button class="btn btn-primary">Duyuruyu kaydet</button><button type="button" id="announcement-reset" class="btn btn-soft">Formu temizle</button></div></form></div><div class="panel"><h3>Mevcut duyurular</h3><div id="admin-announcements-list"><p class="muted">Yükleniyor…</p></div></div></div>
-          <div id="admin-tab-notifications" class="admin-pane"><div class="panel"><h3>Katılımcılara bildirim gönder</h3><form id="notification-form" class="stack"><label>Bildirim başlığı<input id="notification-title" class="field" maxlength="160" required></label><label>Bildirim metni<textarea id="notification-body" class="field" rows="4" maxlength="4000" required></textarea></label><label>Önem seviyesi<select id="notification-priority" class="field"><option value="normal">Normal</option><option value="important">Önemli</option><option value="urgent">Acil</option></select></label><label>Alıcı<select id="notification-target" class="field"><option value="all">Tüm katılımcılar</option></select></label><button class="btn btn-primary">Bildirimi yayımla</button></form></div><div class="panel"><h3>Gönderilen bildirimler</h3><div id="admin-notifications-list"></div></div></div><div id="admin-tab-evaluations" class="admin-pane">
+          <div id="admin-tab-notifications" class="admin-pane"><div class="panel"><h3>Katılımcılara bildirim gönder</h3><form id="notification-form" class="stack"><label>Bildirim başlığı<input id="notification-title" class="field" maxlength="160" required></label><label>Bildirim metni<textarea id="notification-body" class="field" rows="4" maxlength="4000" required></textarea></label><label>Önem seviyesi<select id="notification-priority" class="field"><option value="normal">Normal</option><option value="important">Önemli</option><option value="urgent">Acil</option></select></label><label>Alıcı<select id="notification-target" class="field"><option value="all">Tüm katılımcılar</option></select></label><button class="btn btn-primary">Bildirimi yayımla</button></form></div><div class="panel"><h3>Gönderilen bildirimler</h3><div id="admin-notifications-list"></div></div></div><div id="admin-tab-calendar" class="admin-pane">
+            <div class="panel"><h3>Eğitim planı oluştur / düzenle</h3>
+              <form id="training-event-form" class="form-grid">
+                <input type="hidden" id="training-event-id">
+                <label class="span-2">Etkinlik / eğitim başlığı<input id="training-event-title" class="field" maxlength="180" required></label>
+                <label>Eğitim<select id="training-event-course" class="field"><option value="">Eğitimle ilişkilendirme (isteğe bağlı)</option></select></label>
+                <label>Yer / platform<input id="training-event-location" class="field" maxlength="180" placeholder="Örn. Sınıf / çevrimiçi"></label>
+                <label>Başlangıç tarihi ve saati<input id="training-event-start" class="field" type="datetime-local" required></label>
+                <label>Bitiş tarihi ve saati<input id="training-event-end" class="field" type="datetime-local"></label>
+                <label>Son başvuru tarihi<input id="training-event-deadline" class="field" type="date"></label>
+                <label><input id="training-event-published" type="checkbox" checked> Katılımcılara yayımla</label>
+                <label class="span-2">Açıklama<textarea id="training-event-description" class="field" rows="3" maxlength="3000"></textarea></label>
+                <div class="span-2 actions"><button class="btn btn-primary">Planı kaydet</button><button type="button" id="training-event-reset" class="btn btn-soft">Formu temizle</button></div>
+              </form>
+            </div>
+            <div class="panel"><h3>Planlanan eğitimler</h3><div id="admin-training-events"><p class="muted">Yükleniyor…</p></div></div>
+          </div>
+          <div id="admin-tab-evaluations" class="admin-pane">
             <div class="panel">
               <div class="section-head"><div><h3>Değerlendirme analiz raporu</h3><p class="muted">Tüm değerlendirmeleri filtrele, karşılaştır ve dışa aktar.</p></div><div class="report-actions"><button id="evaluation-export-csv" class="btn btn-soft" type="button">Excel / CSV indir</button><button id="evaluation-print" class="btn btn-primary" type="button">Raporu yazdır / PDF</button></div></div>
               <div class="evaluation-filters">
