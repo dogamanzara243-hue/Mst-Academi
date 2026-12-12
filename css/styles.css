@@ -32,3 +32,9 @@
 
 /* Genel rapor özeti */
 #report-overview{margin:12px 0 24px;padding:0;background:transparent}.report-metric{min-width:0}
+
+
+/* Yönetici raporları tarih filtresi */
+.report-date-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;align-items:end;gap:12px;margin:12px 0}
+.report-date-filters .btn{min-height:39px}
+@media(max-width:760px){.report-date-filters{grid-template-columns:1fr}.report-date-filters .btn{width:100%}}
