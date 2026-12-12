@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#10243a">
   <meta name="description" content="Msb-Academi çevrimiçi eğitim ve belgelendirme portalı.">
   <title>Msb-Academi | Eğitim Portalı</title>
-  <link rel="stylesheet" href="css/styles.css?v=1.0.1">
+  <link rel="stylesheet" href="css/styles.css?v=1.0.2">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -42,15 +42,13 @@
       </header>
 
       <section id="view-home" class="view active">
-        <div class="hero">
-          <div class="hero-copy"><span class="pill">MSB-AKADEMİ</span><h2>Bilgiyle güçlen,<br><em>geleceğe hazırlan.</em></h2><p>Eğitimlerini takip et, değerlendirmelerini tamamla ve belgelerini tek merkezden yönet.</p><button class="btn btn-gold" data-go="courses">Eğitimleri Keşfet <b>→</b></button></div>
-          <div class="hero-stat"><div class="stat-icon">✦</div><span>ÖĞRENME MERKEZİ</span><strong>Kesintisiz<br>öğrenme deneyimi</strong><small>Video · Metin · Sınav · Belge</small></div>
-        </div>
-        <div class="section-head"><div><span class="eyebrow">BAŞLANGIÇ</span><h2>Portalda seni neler bekliyor?</h2></div></div>
-        <div class="feature-grid">
-          <article class="feature"><b>01</b><h3>Eğitim Kataloğu</h3><p>İlgi alanına ve erişim türüne uygun eğitimleri keşfet.</p></article>
-          <article class="feature"><b>02</b><h3>Ders Takibi</h3><p>Video ve metin derslerini sırayla tamamla, günlük limitini takip et.</p></article>
-          <article class="feature"><b>03</b><h3>Belgelendirme</h3><p>Eğitim ve sınav koşullarını tamamladığında belgeni görüntüle.</p></article>
+        <div class="home-welcome"><div><span class="eyebrow">MSB-AKADEMİ · DİJİTAL ÖĞRENME PLATFORMU</span><h2>Eğitimde gelişim,<br><em>görevde yetkinlik.</em></h2><p>Bilgini güncelle, mesleki gelişimini destekle. Eğitimlerini, değerlendirmelerini ve belgelerini güvenli tek merkezden takip et.</p><div class="home-actions"><button class="btn btn-gold" data-go="courses">Eğitim kataloğunu keşfet <b>→</b></button><button class="home-secondary" data-go="my-certs">Belgelerimi görüntüle</button></div></div><div class="welcome-seal"><div class="seal-ring"><span>MSB</span><b>AKADEMİ</b><small>EĞİTİM · GELİŞİM · BAŞARI</small></div></div></div>
+        <div class="home-highlights"><article><span class="highlight-icon">01</span><div><b>Planlı öğrenme</b><small>Kendi eğitim akışını takip et</small></div></article><article><span class="highlight-icon">02</span><div><b>Ölçülebilir gelişim</b><small>Ders ve sınav ilerlemeni izle</small></div></article><article><span class="highlight-icon">03</span><div><b>Güvenilir belgelendirme</b><small>Belgelerini tek yerden doğrula</small></div></article></div>
+        <div class="section-head"><div><span class="eyebrow">BAŞLANGIÇ NOKTAN</span><h2>Öğrenme yolculuğuna başla</h2><p class="section-subtitle">İhtiyacın olan eğitim ve araçlara hızlıca ulaş.</p></div></div>
+        <div class="feature-grid home-feature-grid">
+          <article class="feature"><b>01 / EĞİTİM</b><h3>Eğitim Kataloğu</h3><p>Görev ve gelişim hedeflerine uygun yayınlanmış eğitimleri incele.</p><button class="feature-link" data-go="courses">Eğitimleri incele →</button></article>
+          <article class="feature"><b>02 / TAKİP</b><h3>Ders ve İlerleme</h3><p>Video ve metin derslerini tamamla, öğrenme sürecini adım adım izle.</p><button class="feature-link" data-go="courses">Derslere göz at →</button></article>
+          <article class="feature"><b>03 / BELGE</b><h3>Başarı ve Belgelendirme</h3><p>Tamamladığın eğitimlere ait belgeleri görüntüle ve doğrula.</p><button class="feature-link" data-go="my-certs">Belgelerime git →</button></article>
         </div>
         <div class="section-head"><div><span class="eyebrow">KATALOĞUMUZ</span><h2>Öne çıkan eğitimler</h2></div><button class="text-btn" data-go="courses">Tümünü gör →</button></div>
         <div id="home-courses" class="course-grid"><div class="loading">Eğitimler yükleniyor…</div></div>
