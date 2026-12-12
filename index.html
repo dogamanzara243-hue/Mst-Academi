@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#10243a">
   <meta name="description" content="Msb-Academi çevrimiçi eğitim ve belgelendirme portalı.">
   <title>Msb-Academi | Eğitim Portalı</title>
-  <link rel="stylesheet" href="css/styles.css?v=1.6.8">
+  <link rel="stylesheet" href="css/styles.css?v=1.6.9">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -159,7 +159,23 @@
           <div id="admin-tab-questions" class="admin-pane"><div class="panel"><h3>Sınav sorusu ekle</h3><form id="question-form" class="stack">
             <label>Eğitim<select id="question-course" class="field" required></select></label><label>Soru<textarea id="question-text" class="field" required></textarea></label>
             <div class="form-grid"><label>A şıkkı<input id="opt-a" class="field" required></label><label>B şıkkı<input id="opt-b" class="field" required></label><label>C şıkkı<input id="opt-c" class="field" required></label><label>D şıkkı<input id="opt-d" class="field" required></label></div>
-            <label>Doğru cevap<select id="correct-option" class="field"><option>A</option><option>B</option><option>C</option><option>D</option></select></label><button class="btn btn-primary">Soruyu kaydet</button></form></div><div class="panel"><h3>Soru listesi</h3><div id="admin-questions-list"></div></div></div>
+            <label>Doğru cevap<select id="correct-option" class="field"><option>A</option><option>B</option><option>C</option><option>D</option></select></label><button class="btn btn-primary">Soruyu kaydet</button></form></div>
+            <div class="panel bulk-question-panel">
+              <h3>Toplu soru ekleme</h3>
+              <p class="muted">Eğitimi seçin, soru sayısını belirleyin ve soruları tek seferde kaydedin. Mevcut çevrimiçi sınav kayıtlarıyla aynı yapı kullanılır.</p>
+              <div class="form-grid">
+                <label>Soru sayısı<select id="bulk-question-count" class="field"><option value="5">5 soru</option><option value="10" selected>10 soru</option><option value="15">15 soru</option><option value="20">20 soru</option><option value="30">30 soru</option></select></label>
+                <div class="actions"><button type="button" id="bulk-question-build" class="btn btn-primary">Soru alanlarını oluştur</button></div>
+              </div>
+              <form id="bulk-question-form" class="stack"><div id="bulk-question-fields"></div><button type="submit" id="bulk-question-save" class="btn btn-primary" disabled>Toplu soruları kaydet</button></form>
+            </div>
+            <div class="panel question-paper-panel">
+              <h3>Sınav kâğıdı / PDF hazırlama</h3>
+              <p class="muted">Seçilen eğitimin kayıtlı sorularını A4 sınav kâğıdı olarak yazdırabilir veya PDF kaydedebilirsiniz.</p>
+              <div class="actions"><button type="button" id="question-paper-print" class="btn btn-primary">Cevap anahtarsız sınav kâğıdı</button><button type="button" id="question-paper-key" class="btn btn-soft">Cevap anahtarlı PDF</button></div>
+              <small id="question-paper-count" class="muted"></small>
+            </div>
+            <div class="panel"><h3>Soru listesi</h3><div id="admin-questions-list"></div></div></div>
           <div id="admin-tab-students" class="admin-pane"><div class="panel"><h3>İzinli kullanıcı ekle</h3><p class="muted">Katılımcı e-postası alınmaz; hesap kodu sicil/T.C. numarasından otomatik üretilir.</p><form id="student-form" class="form-grid"><label>Kimlik türü<select id="allow-identity-type" class="field"><option value="sicil">Sicil</option><option value="tc">T.C. Kimlik</option></select></label><label>Sicil / T.C.<input id="allow-id" class="field" required></label><label>Ad Soyad<input id="allow-name" class="field" required></label><label>Rütbe / Unvan<input id="allow-rank" class="field"></label><label>Kullanıcı türü<select id="allow-type" class="field"><option value="corporate">Kurumsal</option><option value="civil">Sivil</option></select></label><label>Telefon<input id="allow-phone" class="field" type="tel"></label><div class="span-2"><button class="btn btn-primary">İzin listesine ekle</button></div></form></div><div class="panel"><h3>İzin listesi</h3><div id="admin-students-list"></div></div></div>
           <div id="admin-tab-applications" class="admin-pane"><div class="panel"><h3>Gelen başvurular</h3><div id="admin-applications-list"></div></div></div>
           <div id="admin-tab-announcements" class="admin-pane"><div class="panel"><h3>Duyuru oluştur / düzenle</h3><form id="announcement-form" class="stack"><input type="hidden" id="announcement-id"><label>Duyuru başlığı<input id="announcement-title" class="field" maxlength="160" required></label><label>Duyuru içeriği<textarea id="announcement-body" class="field" rows="5" maxlength="8000" required></textarea></label><label>Önem seviyesi<select id="announcement-priority" class="field"><option value="normal">Normal</option><option value="important">Önemli</option><option value="urgent">Acil</option></select></label><label><input id="announcement-published" type="checkbox" checked> Yayımla</label><div class="actions"><button class="btn btn-primary">Duyuruyu kaydet</button><button type="button" id="announcement-reset" class="btn btn-soft">Formu temizle</button></div></form></div><div class="panel"><h3>Mevcut duyurular</h3><div id="admin-announcements-list"><p class="muted">Yükleniyor…</p></div></div></div>
@@ -228,6 +244,7 @@
   <script src="js/20-certificate-renewals.js?v=1.0.0"></script>
   <script src="js/21-qr-attendance.js?v=1.0.0"></script>
   <script src="js/22-unit-training-report.js?v=1.0.0"></script>
+  <script src="js/23-question-paper-tools.js?v=1.0.0"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </body>
 </html>
