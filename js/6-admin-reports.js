@@ -3,7 +3,37 @@
 let currentProgressReportRows = [];
 let currentProgressReportTitle = "Msb-Academi";
 
+
+async function loadOverallReportSummary() {
+  const host = document.getElementById("report-overview");
+  if (!host) return;
+  const [cr, ar, xr] = await Promise.all([
+    sb.from("lesson_completions").select("user_id,course_id"),
+    sb.from("quiz_attempts").select("user_id,course_id,passed"),
+    sb.from("certificates").select("user_id,course_id,status")
+  ]);
+  const error = [cr, ar, xr].find(x => x.error);
+  if (error) {
+    host.innerHTML = '<p class="muted">Genel özet alınamadı: ' + esc(error.error.message) + '</p>';
+    return;
+  }
+  const completions = cr.data || [], attempts = ar.data || [], certs = xr.data || [];
+  const participantIds = new Set([...completions, ...attempts, ...certs].map(x => x.user_id).filter(Boolean));
+  const courseIds = new Set([...completions, ...attempts, ...certs].map(x => String(x.course_id)));
+  const passed = attempts.filter(x => x.passed).length;
+  const validCerts = certs.filter(x => x.status === "valid").length;
+  const courseNames = (typeof courses !== "undefined" ? courses : []).filter(c => courseIds.has(String(c.id))).map(c => esc(c.title));
+  host.innerHTML = '<div class="report-metrics">' +
+    '<div class="report-metric"><small>Katılımcı</small><b>' + participantIds.size + '</b></div>' +
+    '<div class="report-metric"><small>Eğitim katılımı</small><b>' + courseIds.size + '</b></div>' +
+    '<div class="report-metric"><small>Sınav denemesi</small><b>' + attempts.length + '</b><small>' + passed + ' başarılı</small></div>' +
+    '<div class="report-metric"><small>Geçerli belge</small><b>' + validCerts + '</b></div></div>' +
+    '<p class="report-caption">Veriler mevcut katılım, sınav ve belge kayıtlarından hesaplanır. Kayıt bulunan eğitimler: ' +
+    (courseNames.length ? courseNames.join(", ") : "Henüz kayıt yok") + '.</p>';
+}
+
 async function loadProgressReport() {
+  await loadOverallReportSummary();
   if (!(await checkAdmin())) return toast("Yönetici yetkisi gerekli.", true);
   const id = document.getElementById("report-course")?.value;
   const summaryEl = document.getElementById("report-summary");
