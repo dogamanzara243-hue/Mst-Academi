@@ -35,8 +35,12 @@
     $("bulk-question-save").disabled = false;
   }
 
+  let bulkSaveInProgress = false;
+
   async function saveBulkQuestions(event) {
     event.preventDefault();
+    if (bulkSaveInProgress) return;
+    bulkSaveInProgress = true;
     if (typeof checkAdmin !== "function" || !(await checkAdmin())) return notify("Yönetici yetkisi gerekli.", true);
     const courseId = selectedCourse();
     if (!courseId) return notify("Önce eğitim seçmelisiniz.", true);
@@ -57,8 +61,10 @@
       return notify("Tüm soru metinleri ve dört şık doldurulmalıdır.", true);
     }
     const saveButton=$("bulk-question-save");
-    saveButton.disabled=true;
-    saveButton.textContent="Sorular kaydediliyor…";
+    if (saveButton) {
+      saveButton.disabled=true;
+      saveButton.textContent="Sorular kaydediliyor…";
+    }
     let saved=0;
     try {
       const {data:lastRows,error:lastError}=await sb.from("quiz_questions")
@@ -90,8 +96,11 @@
     } catch(error) {
       notify("Toplu kayıt "+saved+" soruda tamamlandı; kalan sorular kaydedilemedi. Hata: "+(error.message||error),true);
     } finally {
-      saveButton.textContent="Toplu soruları kaydet";
-      if($("bulk-question-fields").children.length) saveButton.disabled=false;
+      bulkSaveInProgress = false;
+      if (saveButton) {
+        saveButton.textContent="Toplu soruları kaydet";
+        if($("bulk-question-fields").children.length) saveButton.disabled=false;
+      }
     }
   }
 
@@ -160,15 +169,54 @@
     openExamPrint(course?.title||"Eğitim",prepared,includeKey);
   }
 
-  document.addEventListener("DOMContentLoaded",()=>{
-    $("bulk-question-build")?.addEventListener("click",buildBulkFields);
-    $("bulk-question-form")?.addEventListener("submit",saveBulkQuestions);
+  function initQuestionPaperTools() {
+    const buildButton = $("bulk-question-build");
+    const bulkForm = $("bulk-question-form");
+    const saveButton = $("bulk-question-save");
+
+    buildButton?.addEventListener("click", () => {
+      buildBulkFields();
+      notify("Soru alanları hazır. Soruları doldurduktan sonra toplu kaydı kullanabilirsiniz.");
+    });
+
+    // Mobil tarayıcılarda ve form doğrulamasında tıklamanın sessiz kalmaması için
+    // kaydetme düğmesini doğrudan yakala; Enter ile gönderim de form üzerinden çalışır.
+    saveButton?.addEventListener("click", event => {
+      event.preventDefault();
+      if (!bulkForm || bulkSaveInProgress) return;
+      if (!bulkForm.reportValidity()) return;
+      saveBulkQuestions({
+        preventDefault() {},
+        currentTarget: bulkForm
+      }).catch(error => {
+        console.error("Toplu soru kaydı beklenmeyen hata:", error);
+        notify("Toplu soru kaydı başlatılamadı: " + (error?.message || String(error)), true);
+      });
+    });
+
+    bulkForm?.addEventListener("submit", event => {
+      if (bulkSaveInProgress) {
+        event.preventDefault();
+        return;
+      }
+      saveBulkQuestions(event).catch(error => {
+        console.error("Toplu soru kaydı beklenmeyen hata:", error);
+        notify("Toplu soru kaydı başlatılamadı: " + (error?.message || String(error)), true);
+      });
+    });
+
     $("question-paper-print")?.addEventListener("click",()=>printQuestionPaper(false));
     $("question-paper-key")?.addEventListener("click",()=>printQuestionPaper(true));
     $("question-course")?.addEventListener("change",()=>updateQuestionCount());
     buildBulkFields();
     updateQuestionCount();
-  });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initQuestionPaperTools, { once: true });
+  } else {
+    initQuestionPaperTools();
+  }
 
   async function updateQuestionCount(){
     const courseId=selectedCourse(),label=$("question-paper-count");
