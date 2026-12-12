@@ -38,9 +38,9 @@ async function loadOverallReportSummary() {
   const host = document.getElementById("report-overview");
   if (!host) return;
   const [cr, ar, xr] = await Promise.all([
-    sb.from("lesson_completions").select("user_id,course_id"),
-    sb.from("quiz_attempts").select("user_id,course_id,passed"),
-    sb.from("certificates").select("user_id,course_id,status")
+    applyReportDateRange(sb.from("lesson_completions").select("user_id,course_id,completed_at"), "completed_at"),
+    applyReportDateRange(sb.from("quiz_attempts").select("user_id,course_id,passed,completed_at"), "completed_at"),
+    applyReportDateRange(sb.from("certificates").select("user_id,course_id,status,issue_date"), "issue_date", true)
   ]);
   const error = [cr, ar, xr].find(x => x.error);
   if (error) {
@@ -72,9 +72,9 @@ async function loadProgressReport() {
   const course = courses.find(c => String(c.id) === String(id));
   const [lr, cr, ar, xr] = await Promise.all([
     sb.from("lessons").select("id").eq("course_id", id).eq("is_required", true),
-    sb.from("lesson_completions").select("user_id,lesson_id").eq("course_id", id),
-    sb.from("quiz_attempts").select("user_id,score,passed,attempt_no").eq("course_id", id),
-    sb.from("certificates").select("user_id,certificate_no,status").eq("course_id", id)
+    applyReportDateRange(sb.from("lesson_completions").select("user_id,lesson_id,completed_at").eq("course_id", id), "completed_at"),
+    applyReportDateRange(sb.from("quiz_attempts").select("user_id,score,passed,attempt_no,completed_at").eq("course_id", id), "completed_at"),
+    applyReportDateRange(sb.from("certificates").select("user_id,certificate_no,status,issue_date").eq("course_id", id), "issue_date", true)
   ]);
   const err = [lr,cr,ar,xr].find(x => x.error);
   if (err) return toast("Rapor yüklenemedi: " + err.error.message, true);
