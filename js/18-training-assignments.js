@@ -90,5 +90,5 @@ showStudentDashboard=async function(){
   const overdue=a.due_date&&a.due_date<todayISO()&&!complete;
   return '<article class="mandatory-training-item"><div><b>'+esc(courseMap.get(a.course_id)||"Eğitim")+'</b><small>'+(a.due_date?'Son tarih: '+esc(a.due_date):"Son tarih belirtilmedi")+'</small></div><span class="org-unit-state '+(complete?"active":"")+'">'+(complete?"Dersler tamamlandı":overdue?"Süresi geçti":pct+"% tamamlandı")+'</span><div class="progress-track"><span style="width:'+pct+'%"></span></div><small>'+completed+'/'+req.length+' zorunlu ders'+(passed?' · Sınav başarılı':'')+'</small><button type="button" class="btn btn-soft" data-mandatory-course="'+esc(a.course_id)+'">Eğitime git</button></article>';
  }).join("");
- panel.querySelectorAll("[data-mandatory-course]").forEach(btn=>btn.addEventListener("click",()=>{const course=(courses||[]).find(x=>x.id===btn.dataset.mandatoryCourse);if(course&&typeof openCourse==="function")openCourse(course);else showView("courses","Eğitim Kataloğu");}));
+ panel.querySelectorAll("[data-mandatory-course]").forEach(btn=>btn.addEventListener("click",()=>{const course=(courses||[]).find(x=>x.id===btn.dataset.mandatoryCourse);if(course&&typeof openCourse==="function")openCourse(course.id);else showView("courses","Eğitim Kataloğu");}));
 };
