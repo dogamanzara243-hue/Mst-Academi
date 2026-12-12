@@ -67,3 +67,37 @@
 .evaluation-scores{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0;color:#536577;font-size:11px}
 .evaluation-scores b{color:#17334b}
 .evaluation-admin-card p{font-size:11px;line-height:1.7;color:#536577;white-space:pre-wrap;margin:6px 0}
+
+
+/* Raporlar ve değerlendirme analizleri: küçük ekran düzeni */
+#admin-tab-reports .panel,
+#admin-tab-evaluations .panel{min-width:0;overflow:hidden}
+#admin-tab-reports .table-wrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+#admin-tab-reports table{min-width:760px}
+#admin-tab-reports .report-date-filters label,
+#admin-tab-evaluations .evaluation-filters label{display:block;min-width:0}
+#admin-tab-evaluations .evaluation-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;margin:14px 0 20px}
+#admin-tab-evaluations .evaluation-search{grid-column:span 2}
+#admin-tab-evaluations .evaluation-filters .btn{min-height:40px}
+.evaluation-analysis{border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0 20px;background:#fff}
+.evaluation-analysis h4,.evaluation-results-head h4{margin:0 0 12px;color:#1b344b}
+.evaluation-distribution-row{display:grid;grid-template-columns:65px minmax(80px,1fr) 34px;gap:10px;align-items:center;margin:9px 0;font-size:12px;color:#536577}
+.evaluation-bar{height:9px;border-radius:20px;background:#edf1f4;overflow:hidden}
+.evaluation-bar i{display:block;height:100%;border-radius:20px;background:#b28b45}
+.evaluation-results-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.evaluation-results-head small{color:var(--muted)}
+@media(max-width:760px){
+  #admin-tab-reports .panel,#admin-tab-evaluations .panel{padding:14px}
+  #admin-tab-reports .report-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #admin-tab-reports .report-actions{display:grid;grid-template-columns:1fr}
+  #admin-tab-reports .report-actions .btn{width:100%}
+  #admin-tab-evaluations .evaluation-filters{grid-template-columns:1fr}
+  #admin-tab-evaluations .evaluation-search{grid-column:auto}
+  #admin-tab-evaluations .evaluation-filters .btn{width:100%}
+  #admin-tab-evaluations .evaluation-summary{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #admin-tab-evaluations .evaluation-summary>b{grid-column:1/-1}
+  #admin-tab-evaluations .evaluation-admin-head{display:block}
+  #admin-tab-evaluations .evaluation-admin-head small{display:block;margin-top:4px}
+  #admin-tab-evaluations .evaluation-scores{gap:8px 14px}
+  .evaluation-distribution-row{grid-template-columns:54px minmax(50px,1fr) 24px;gap:7px}
+}
