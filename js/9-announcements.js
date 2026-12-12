@@ -46,6 +46,8 @@ async function saveAnnouncement(event) {
   const payload = {
     title: document.getElementById("announcement-title").value.trim(),
     body: document.getElementById("announcement-body").value.trim(),
+    // Eski veritabanı şemasındaki NOT NULL content alanını da doldur.
+    content: document.getElementById("announcement-body").value.trim(),
     priority: document.getElementById("announcement-priority").value,
     is_published: published,
     published_at: published ? new Date().toISOString() : null,
@@ -65,7 +67,7 @@ function editAnnouncement(id, rows) {
   if (!item) return;
   document.getElementById("announcement-id").value = item.id;
   document.getElementById("announcement-title").value = item.title || "";
-  document.getElementById("announcement-body").value = item.body || "";
+  document.getElementById("announcement-body").value = item.body || item.content || "";
   document.getElementById("announcement-priority").value = item.priority || "normal";
   document.getElementById("announcement-published").checked = Boolean(item.is_published);
   document.getElementById("announcement-form").scrollIntoView({ behavior:"smooth", block:"center" });
