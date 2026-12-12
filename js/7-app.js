@@ -35,6 +35,7 @@ document.addEventListener("click", e => {
     if (tab.dataset.adminTab === "announcements" && typeof loadAdminAnnouncements === "function") loadAdminAnnouncements();
     if (tab.dataset.adminTab === "notifications" && typeof loadAdminNotifications === "function") loadAdminNotifications();
     if (tab.dataset.adminTab === "evaluations" && typeof loadAdminEvaluations === "function") loadAdminEvaluations();
+    if (tab.dataset.adminTab === "calendar" && typeof loadAdminTrainingEvents === "function") loadAdminTrainingEvents();
     if (tab.dataset.adminTab === "reports" && typeof loadProgressReport === "function") loadProgressReport();
   }
 });
@@ -55,6 +56,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       } else {
         showView(v);
         if (v === "courses") await loadCourses();
+        if (v === "calendar") { await loadCourses(); await loadPublicTrainingCalendar(); }
         if (v === "my-certs") await showMyCertificates();
         if (v === "dashboard") { await showStudentDashboard(); if (typeof loadStudentNotifications === "function") await loadStudentNotifications(); }
       }
@@ -65,6 +67,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     b.onclick = () => {
       showView(b.dataset.go);
       if (b.dataset.go === "courses") loadCourses();
+      if (b.dataset.go === "calendar") { loadCourses().then(loadPublicTrainingCalendar); }
       if (b.dataset.go === "dashboard") { showStudentDashboard(); if (typeof loadStudentNotifications === "function") loadStudentNotifications(); }
       if (b.dataset.go === "my-certs") showMyCertificates();
     };
