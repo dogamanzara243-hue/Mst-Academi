@@ -133,6 +133,9 @@ function populateCourseSelects() {
     if (old && courses.some(c => String(c.id) === String(old))) {
       el.value = old;
     }
+    if (id === "question-course") {
+      el.dispatchEvent(new Event("change"));
+    }
   });
 }
 
