@@ -174,12 +174,14 @@ async function saveLesson(e) {
   e.preventDefault();
   if (!(await checkAdmin())) return toast("Yönetici yetkisi gerekli.", true);
 
+  const courseId = document.getElementById("lesson-course")?.value;
+  const requestedOrder = Math.max(1, Number(document.getElementById("lesson-order")?.value || 1));
   const payload = {
-    course_id: document.getElementById("lesson-course")?.value,
+    course_id: courseId,
     title: (document.getElementById("lesson-title")?.value || "").trim(),
     video_url: (document.getElementById("lesson-video")?.value || "").trim() || null,
     content_text: (document.getElementById("lesson-content")?.value || "").trim(),
-    order_no: Number(document.getElementById("lesson-order")?.value || 1),
+    order_no: requestedOrder,
     duration_min: Math.max(1, Number(document.getElementById("lesson-duration")?.value || 10)),
     is_required: true,
     is_published: true
@@ -189,14 +191,37 @@ async function saveLesson(e) {
     return toast("Eğitim, ders başlığı ve ders metni zorunludur.", true);
   }
 
+  const { data: sameOrder, error: orderError } = await sb
+    .from("lessons")
+    .select("id")
+    .eq("course_id", courseId)
+    .eq("order_no", requestedOrder)
+    .limit(1);
+
+  if (orderError) return toast("Ders sırası kontrol edilemedi: " + orderError.message, true);
+
+  if (sameOrder?.length) {
+    const { data: lastRows, error: lastError } = await sb
+      .from("lessons")
+      .select("order_no")
+      .eq("course_id", courseId)
+      .order("order_no", { ascending: false })
+      .limit(1);
+    if (lastError) return toast("Son ders sırası alınamadı: " + lastError.message, true);
+    payload.order_no = Math.max(0, Number(lastRows?.[0]?.order_no) || 0) + 1;
+  }
+
   const { error } = await sb.from("lessons").insert(payload);
   if (error) return toast("Ders kaydedilemedi: " + error.message, true);
 
   e.target.reset();
+  document.getElementById("lesson-order").value = "1";
+  document.getElementById("lesson-duration").value = "10";
   await loadAdminData();
-  toast("Ders eklendi.");
+  toast(payload.order_no === requestedOrder
+    ? "Ders kaydedildi."
+    : "Seçilen sıra dolu olduğu için ders listenin sonuna eklendi (" + payload.order_no + ").");
 }
-
 async function saveQuestion(e) {
   e.preventDefault();
   if (!(await checkAdmin())) return toast("Yönetici yetkisi gerekli.", true);
