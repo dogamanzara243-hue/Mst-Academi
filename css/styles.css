@@ -207,3 +207,10 @@
 .mandatory-training-item>small{grid-column:1}
 .mandatory-training-item>button{grid-column:2;grid-row:3}
 @media(max-width:640px){.mandatory-training-item{grid-template-columns:1fr}.mandatory-training-item>button{grid-column:1;grid-row:auto}.mandatory-training-item>small{grid-column:1}}
+
+
+/* Personel eğitim geçmişi */
+.personnel-history-section{margin-top:14px}
+.personnel-history-section h3{margin:0 0 12px}
+#person-training-history .development-metrics{margin-top:14px}
+#history-print:disabled{opacity:.5;cursor:not-allowed}
