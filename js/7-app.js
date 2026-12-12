@@ -35,7 +35,7 @@ document.addEventListener("click", e => {
     if (tab.dataset.adminTab === "announcements" && typeof loadAdminAnnouncements === "function") loadAdminAnnouncements();
     if (tab.dataset.adminTab === "notifications" && typeof loadAdminNotifications === "function") loadAdminNotifications();
     if (tab.dataset.adminTab === "evaluations" && typeof loadAdminEvaluations === "function") loadAdminEvaluations();
-    if (tab.dataset.adminTab === "calendar" && typeof loadAdminTrainingEvents === "function") loadAdminTrainingEvents();
+    if (tab.dataset.adminTab === "calendar" && typeof loadAdminTrainingEvents === "function") { loadCourses().then(loadAdminTrainingEvents); }
     if (tab.dataset.adminTab === "reports" && typeof loadProgressReport === "function") loadProgressReport();
   }
 });
