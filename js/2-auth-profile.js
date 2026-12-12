@@ -192,27 +192,46 @@ async function saveProfile(e) {
 async function submitContact(e) {
   e.preventDefault();
   if (!sb) return toast("Veritabanı bağlantısı yok.", true);
+
+  const identityType = document.getElementById("contact-identity-type")?.value || "sicil";
+  const identityNumber = normalizeId(document.getElementById("contact-identity-number")?.value || "");
+  const phone = (document.getElementById("contact-phone")?.value || "").trim();
+  const message = (document.getElementById("contact-message")?.value || "").trim();
   const payload = {
     user_id: student?.id || null,
     full_name: (document.getElementById("contact-name")?.value || "").trim(),
     email: (document.getElementById("contact-email")?.value || "").trim() || null,
     topic: document.getElementById("contact-topic")?.value || "Diğer",
-    message: (document.getElementById("contact-message")?.value || "").trim(),
+    message: [
+      "[KATILIM_BASVURU_V1]",
+      "Kimlik Türü: " + identityType,
+      "Kimlik No: " + identityNumber,
+      "Telefon: " + (phone || ""),
+      "[BAŞVURU MESAJI]",
+      message
+    ].join("\n"),
     status: "Bekliyor"
   };
-  if (!payload.full_name || !payload.message) return toast("Ad Soyad ve mesaj zorunludur.", true);
+
+  if (!payload.full_name || !message || !identityNumber) {
+    return toast("Ad Soyad, kimlik numarası ve mesaj zorunludur.", true);
+  }
+  if (!["sicil", "tc"].includes(identityType)) return toast("Kimlik türü geçersiz.", true);
+  if (identityNumber.length > 20 || message.length > 3500) return toast("Kimlik numarası veya mesaj izin verilen uzunluğu aşıyor.", true);
 
   const { error } = await sb.from("support_messages").insert(payload);
   if (error) return toast("Başvuru gönderilemedi: " + error.message, true);
 
   const telegramText = [
-    "📩 Yeni iletişim başvurusu",
+    "📩 Yeni katılım başvurusu",
     "Ad Soyad: " + payload.full_name,
+    "Kimlik Türü: " + identityType.toUpperCase(),
+    "Kimlik No: ••••" + identityNumber.slice(-4),
+    "Telefon: " + (phone || "Belirtilmedi"),
     "E-posta: " + (payload.email || "Belirtilmedi"),
-    "Konu: " + payload.topic,
     "Kullanıcı: " + (payload.user_id ? "Giriş yapmış" : "Misafir"),
     "",
-    payload.message
+    message
   ].join("\n");
 
   const { error: telegramError } = await sb.functions.invoke("telegram-notify", {
