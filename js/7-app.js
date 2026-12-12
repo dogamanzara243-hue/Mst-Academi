@@ -32,6 +32,7 @@ document.addEventListener("click", e => {
   if (tab) {
     e.preventDefault();
     switchAdminTab(tab.dataset.adminTab);
+    if (tab.dataset.adminTab === "announcements" && typeof loadAdminAnnouncements === "function") loadAdminAnnouncements();
   }
 });
 
@@ -150,6 +151,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     };
   }
 
+  const announcementForm = document.getElementById("announcement-form");
+  const announcementReset = document.getElementById("announcement-reset");
+  if (announcementForm) announcementForm.onsubmit = saveAnnouncement;
+  if (announcementReset) announcementReset.onclick = resetAnnouncementForm;
+
   const reportCourse = document.getElementById("report-course");
   const printReportBtn = document.getElementById("print-report");
   if (reportCourse) reportCourse.onchange = loadProgressReport;
@@ -167,6 +173,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   await loadCourses();
+  if (typeof loadPublicAnnouncements === "function") await loadPublicAnnouncements();
 
   const params = new URLSearchParams(location.search);
   if (params.get("cert")) {
