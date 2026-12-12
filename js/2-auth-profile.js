@@ -205,6 +205,25 @@ async function submitContact(e) {
   const { error } = await sb.from("support_messages").insert(payload);
   if (error) return toast("Başvuru gönderilemedi: " + error.message, true);
 
+  const telegramText = [
+    "📩 Yeni iletişim başvurusu",
+    "Ad Soyad: " + payload.full_name,
+    "E-posta: " + (payload.email || "Belirtilmedi"),
+    "Konu: " + payload.topic,
+    "Kullanıcı: " + (payload.user_id ? "Giriş yapmış" : "Misafir"),
+    "",
+    payload.message
+  ].join("\n");
+
+  const { error: telegramError } = await sb.functions.invoke("telegram-notify", {
+    body: { message: telegramText }
+  });
+
   e.target.reset();
-  toast("Başvurun alındı.");
+  if (telegramError) {
+    console.error("Telegram bildirimi gönderilemedi:", telegramError);
+    toast("Başvurun kaydedildi ancak Telegram bildirimi gönderilemedi. Yöneticiye iletildi.", true);
+    return;
+  }
+  toast("Başvurun alındı ve yetkili birime iletildi.");
 }
