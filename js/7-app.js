@@ -158,8 +158,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const reportCourse = document.getElementById("report-course");
   const printReportBtn = document.getElementById("print-report");
+  const exportReportBtn = document.getElementById("export-report-csv");
   if (reportCourse) reportCourse.onchange = loadProgressReport;
   if (printReportBtn) printReportBtn.onclick = printReport;
+  if (exportReportBtn) exportReportBtn.onclick = exportProgressReportCsv;
 
   document.addEventListener("click", e => {
     const card = e.target instanceof Element ? e.target.closest("[data-course]") : null;
