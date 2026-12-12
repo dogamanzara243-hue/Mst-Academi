@@ -309,6 +309,60 @@ async function saveAllowedStudent(e) {
   toast("İzin listesi güncellendi.");
 }
 
+function parseApplicantMessage(raw) {
+  const text = String(raw || "");
+  if (!text.startsWith("[KATILIM_BASVURU_V1]\n")) return null;
+  const type = text.match(/Kimlik Türü: (sicil|tc)/i)?.[1]?.toLowerCase();
+  const number = text.match(/Kimlik No: ([^\n]+)/)?.[1]?.trim();
+  const phone = text.match(/Telefon: ([^\n]*)/)?.[1]?.trim() || "";
+  const body = text.split("[BAŞVURU MESAJI]\n")[1] || "";
+  if (!type || !number) return null;
+  return { identityType: type, identityNumber: number, phone, message: body };
+}
+
+async function addApplicantToAllowList(id) {
+  if (!(await checkAdmin())) return toast("Yönetici yetkisi gerekli.", true);
+  const { data: applicant, error: fetchError } = await sb
+    .from("support_messages")
+    .select("*")
+    .eq("id", id)
+    .single();
+  if (fetchError || !applicant) return toast("Başvuru bilgileri alınamadı: " + (fetchError?.message || ""), true);
+
+  const details = parseApplicantMessage(applicant.message);
+  if (!details) return toast("Başvuruda geçerli kimlik bilgisi bulunamadı.", true);
+  if (applicant.status === "Onaylandi") return toast("Bu başvuru zaten işleme alınmış.", true);
+
+  let internalEmail;
+  try {
+    internalEmail = await identityLoginEmail(details.identityType, details.identityNumber);
+  } catch (err) {
+    return toast(err.message || "Hesap kodu oluşturulamadı.", true);
+  }
+
+  const { error } = await sb.rpc("admin_add_allowed_student", {
+    p_identity_type: details.identityType,
+    p_identity_number: details.identityNumber,
+    p_full_name: applicant.full_name,
+    p_rank: null,
+    p_user_type: "corporate",
+    p_email: internalEmail,
+    p_phone: details.phone || null
+  });
+  if (error) return toast("İzin listesine eklenemedi: " + error.message, true);
+
+  const { error: statusError } = await sb
+    .from("support_messages")
+    .update({ status: "Onaylandi" })
+    .eq("id", id);
+  if (statusError) {
+    toast("Kişi izin listesine eklendi ancak başvuru durumu güncellenemedi: " + statusError.message, true);
+  } else {
+    toast("Başvuru sahibi izin listesine eklendi.");
+  }
+  await loadAdminData();
+}
+
 async function deleteRow(table, id) {
   if (!(await checkAdmin())) return toast("Yönetici yetkisi gerekli.", true);
   if (!confirm("Bu kayıt kalıcı olarak silinsin mi?")) return;
@@ -403,13 +457,22 @@ async function loadAdminData() {
   document.getElementById("admin-applications-list").innerHTML = ap.error
     ? "Başvurular yüklenemedi: " + esc(ap.error.message)
     : (ap.data || [])
-        .map(
-          x => `
-      <div class="admin-row">
-        <div><b>${esc(x.full_name)}</b><small>${esc(x.topic)} · ${esc(x.message)}</small></div>
-        <span>${esc(x.status || "Beklemede")}</span>
-      </div>`
-        )
+        .map(x => {
+          const details = parseApplicantMessage(x.message);
+          const status = x.status || "Bekliyor";
+          return `
+            <div class="admin-row">
+              <div>
+                <b>${esc(x.full_name)}</b>
+                <small>${esc(x.topic)} · ${esc(details?.identityType === "tc" ? "T.C. Kimlik" : details?.identityType === "sicil" ? "Sicil" : "Kimlik bilgisi yok")}${details?.identityNumber ? ": " + esc(details.identityNumber) : ""}${details?.phone ? " · Tel: " + esc(details.phone) : ""}</small>
+                <small>${esc(details?.message || x.message || "")}</small>
+              </div>
+              <div>
+                <span>${esc(status)}</span>
+                ${details && status !== "Onaylandi" ? `<button type="button" class="small-btn" data-add-applicant="${esc(x.id)}">İzin Listesine Ekle</button>` : ""}
+              </div>
+            </div>`;
+        })
         .join("") || '<p class="muted">Başvuru yok.</p>';
 
   populateCourseSelects();
@@ -419,6 +482,9 @@ async function loadAdminData() {
   });
   document.querySelectorAll("[data-edit-course]").forEach(b => {
     b.onclick = () => editCourse(b.dataset.editCourse);
+  });
+  document.querySelectorAll("[data-add-applicant]").forEach(b => {
+    b.onclick = () => addApplicantToAllowList(b.dataset.addApplicant);
   });
 
   if (le.error || qu.error || st.error || ap.error) {
