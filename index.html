@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#10243a">
   <meta name="description" content="Msb-Academi çevrimiçi eğitim ve belgelendirme portalı.">
   <title>Msb-Academi | Eğitim Portalı</title>
-  <link rel="stylesheet" href="css/styles.css?v=1.2.0">
+  <link rel="stylesheet" href="css/styles.css?v=1.3.0">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -70,7 +70,7 @@
 
       <section id="view-calendar" class="view">
         <div class="page-intro"><span class="eyebrow">PLANLAMA VE ORGANİZASYON</span><h2>Eğitim Takvimi</h2><p>Yayınlanan eğitim planlarını, tarihlerini ve başvuru son günlerini takip et.</p></div>
-        <div id="public-training-calendar"><div class="panel"><p class="muted">Eğitim takvimi yükleniyor…</p></div></div>
+        <div id="public-training-calendar"><div class="panel"><p class="muted">Eğitim takvimi yükleniyor…</p></div></div><div class="panel"><h3>Katıldığım eğitim planları</h3><div id="student-training-attendance"><p class="muted">Katılım bilgileriniz burada görüntülenir.</p></div></div>
       </section>
 
       <section id="view-course" class="view">
@@ -171,7 +171,7 @@
                 <div class="span-2 actions"><button class="btn btn-primary">Planı kaydet</button><button type="button" id="training-event-reset" class="btn btn-soft">Formu temizle</button></div>
               </form>
             </div>
-            <div class="panel"><h3>Planlanan eğitimler</h3><div id="admin-training-events"><p class="muted">Yükleniyor…</p></div></div>
+            <div class="panel"><h3>Planlanan eğitimler</h3><div id="admin-training-events"><p class="muted">Yükleniyor…</p></div></div><div class="panel"><h3>Katılım ve devam takibi</h3><p class="muted">Eğitim seçerek kayıtlı katılımcıların devam durumlarını işaretleyebilirsiniz.</p><label>Eğitim planı<select id="attendance-event-select" class="field"><option value="">Eğitim planı seçin</option></select></label><div id="admin-attendance-list"><p class="muted">Önce bir eğitim planı seçin.</p></div></div>
           </div>
           <div id="admin-tab-evaluations" class="admin-pane">
             <div class="panel">
