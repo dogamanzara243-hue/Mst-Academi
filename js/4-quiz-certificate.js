@@ -120,6 +120,38 @@ async function issueCertificate() {
   showView("my-certs", "Belgelerim");
 }
 
+function printCertificate(certificate) {
+  if (!student) return toast("Belge oluşturmak için giriş yapmalısın.", true);
+  const printWindow = window.open("", "_blank", "width=1100,height=800");
+  if (!printWindow) return toast("PDF penceresi açılamadı. Tarayıcıda açılır pencerelere izin ver.", true);
+  const fullName = esc(student.full_name || "Katılımcı");
+  const courseTitle = esc(certificate.course_title || "Eğitim");
+  const certNo = esc(certificate.certificate_no || "");
+  const issueDate = esc(certificate.issue_date || "-");
+  const endDate = esc(certificate.end_date || "Süresiz");
+  const statusText = certificate.status === "valid" && (!certificate.end_date || certificate.end_date >= todayISO()) ? "GEÇERLİ" : "SÜRESİ DOLMUŞ / İPTAL";
+  printWindow.document.open();
+  printWindow.document.write(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>${courseTitle} - ${certNo}</title>
+  <style>
+  @page{size:A4 landscape;margin:12mm}*{box-sizing:border-box}body{margin:0;background:#eef1f4;color:#172d42;font-family:Georgia,"Times New Roman",serif}
+  .sheet{height:186mm;border:10px double #b89555;background:#fff;padding:17mm 22mm;position:relative;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .seal{width:78px;height:78px;border:2px solid #b89555;border-radius:50%;display:grid;place-items:center;color:#17334b;font:bold 20px Arial;margin-bottom:9px}
+  .org{font: bold 12px Arial;letter-spacing:4px;color:#9a7842}.rule{width:75%;border-top:1px solid #c8ad7c;margin:14px auto}
+  h1{font: bold 34px Georgia;margin:7px 0;color:#17334b;letter-spacing:2px}.lead{font:16px Arial;color:#526273;margin:12px 0}
+  .name{font:bold 31px Georgia;color:#17334b;margin:14px 0 8px;border-bottom:1px solid #b89555;padding:0 35px 9px}
+  .course{font:bold 21px Georgia;margin:12px 0 18px;color:#8d6c37}.detail{font:12px Arial;line-height:2;color:#526273}
+  .footer{position:absolute;bottom:13mm;left:20mm;right:20mm;display:flex;justify-content:space-between;font:11px Arial;color:#526273}
+  .no{font:bold 12px Arial;letter-spacing:1px}.status{position:absolute;top:14mm;right:17mm;font:bold 10px Arial;color:#53745d}
+  @media print{body{background:#fff}.sheet{height:186mm;break-inside:avoid}}
+  </style></head><body><main class="sheet"><div class="status">${statusText}</div><div class="seal">MSB</div><div class="org">MSB · AKADEMİ</div><div class="rule"></div>
+  <h1>${esc(certificate.certificate_type || "BAŞARI SERTİFİKASI")}</h1><p class="lead">Aşağıda adı belirtilen katılımcının</p>
+  <div class="name">${fullName}</div><p class="lead">“${courseTitle}” eğitimini başarıyla tamamladığını belgelemektedir.</p>
+  <div class="rule"></div><div class="detail">Düzenlenme tarihi: ${issueDate}<br>Geçerlilik sonu: ${endDate}</div>
+  <div class="footer"><span class="no">BELGE NO: ${certNo}</span><span>Belge doğrulama: Portal / Belge Doğrulama</span></div></main>
+  <script>window.onload=()=>setTimeout(()=>window.print(),300);<\/script></body></html>`);
+  printWindow.document.close();
+}
+
 async function showMyCertificates() {
   const box = document.getElementById("certificates-list");
   if (!box) return;
@@ -151,6 +183,7 @@ async function showMyCertificates() {
               </div>
               <div style="display:flex; gap:8px; align-items:center;">
                 <span class="${isValid ? "status-good" : "status-bad"}">${isValid ? "Geçerli" : "Süresi Dolmuş / İptal"}</span>
+                <button type="button" class="small-btn" data-print-certificate="${esc(c.certificate_no)}">PDF / Yazdır</button>
                 <button type="button" class="small-btn" data-quick-verify="${esc(c.certificate_no)}">Doğrula</button>
               </div>
             </div>
@@ -158,6 +191,13 @@ async function showMyCertificates() {
         })
         .join("")
     : '<p class="muted">Henüz belgen bulunmuyor.</p>';
+
+  box.querySelectorAll("[data-print-certificate]").forEach(btn => {
+    btn.onclick = () => {
+      const certificate = data.find(item => item.certificate_no === btn.dataset.printCertificate);
+      if (certificate) printCertificate(certificate);
+    };
+  });
 
   box.querySelectorAll("[data-quick-verify]").forEach(btn => {
     btn.onclick = () => {
