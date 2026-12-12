@@ -225,3 +225,11 @@
 .renewal-unlimited{background:#e9eef5;color:#40566d}
 #admin-tab-certificate-renewals .form-grid{align-items:end}
 @media print{.admin-tabs,.page-intro,#admin-tab-certificate-renewals .form-grid,#admin-tab-certificate-renewals .section-head button{display:none!important}#admin-tab-certificate-renewals{display:block!important}.renewal-state{border:1px solid #999;background:#fff!important;color:#111!important}}
+
+
+/* QR kodlu yoklama */
+.attendance-qr-admin{margin-top:16px}
+.attendance-qr-output{margin-top:16px;padding:14px;border:1px dashed var(--line);border-radius:12px}
+.attendance-qr-image{display:flex;justify-content:center;align-items:center;width:max-content;max-width:100%;margin:14px auto;padding:12px;background:#fff;border-radius:8px}
+.attendance-qr-image img,.attendance-qr-image canvas{display:block;max-width:100%;height:auto}
+#attendance-qr-output>a{overflow-wrap:anywhere}
