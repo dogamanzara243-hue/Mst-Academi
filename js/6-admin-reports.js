@@ -11,7 +11,7 @@ function getReportDateRange() {
 
 function applyReportDateRange(query, column, isDate = false) {
   const { from, to } = getReportDateRange();
-  if (from) query = query.gte(column, from);
+  if (from) query = query.gte(column, isDate ? from : new Date(from + "T00:00:00").toISOString());
   if (to) {
     if (isDate) query = query.lte(column, to);
     else {
