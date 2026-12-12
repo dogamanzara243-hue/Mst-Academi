@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#10243a">
   <meta name="description" content="Msb-Academi çevrimiçi eğitim ve belgelendirme portalı.">
   <title>Msb-Academi | Eğitim Portalı</title>
-  <link rel="stylesheet" href="css/styles.css?v=1.0.2">
+  <link rel="stylesheet" href="css/styles.css?v=1.0.3">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -17,6 +17,7 @@
       <div class="side-user"><span class="muted">Oturum</span><strong id="side-user">Misafir kullanıcı</strong></div>
       <nav class="nav">
         <button data-view="home" class="nav-link active">⌂ <span>Ana Sayfa</span></button>
+        <button data-view="dashboard" class="nav-link">▦ <span>Katılımcı Paneli</span></button>
         <button data-view="courses" class="nav-link">▤ <span>Eğitim Kataloğu</span></button>
         <button data-view="my-certs" class="nav-link">✧ <span>Belgelerim</span></button>
         <button data-view="verify" class="nav-link">✓ <span>Belge Doğrulama</span></button>
@@ -52,6 +53,11 @@
         </div>
         <div class="section-head"><div><span class="eyebrow">KATALOĞUMUZ</span><h2>Öne çıkan eğitimler</h2></div><button class="text-btn" data-go="courses">Tümünü gör →</button></div>
         <div id="home-courses" class="course-grid"><div class="loading">Eğitimler yükleniyor…</div></div>
+      </section>
+
+      <section id="view-dashboard" class="view">
+        <div class="page-intro"><span class="eyebrow">KİŞİSEL GELİŞİM MERKEZİ</span><h2>Katılımcı Paneli</h2><p>Eğitim ilerlemeni, değerlendirme sonuçlarını ve belgelerini tek ekrandan takip et.</p></div>
+        <div id="student-dashboard"><div class="panel"><p class="muted">Panel bilgileri yükleniyor…</p></div></div>
       </section>
 
       <section id="view-courses" class="view">
@@ -160,6 +166,7 @@
   <script src="js/4-quiz-certificate.js?v=1.1.7"></script>
   <script src="js/5-admin-core.js?v=1.1.9"></script>
   <script src="js/6-admin-reports.js?v=1.1.7"></script>
-  <script src="js/7-app.js?v=1.1.11"></script>
+  <script src="js/7-app.js?v=1.1.12"></script>
+  <script src="js/8-student-dashboard.js?v=1.0.0"></script>
 </body>
 </html>
