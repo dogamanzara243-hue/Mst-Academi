@@ -178,3 +178,20 @@
 .executive-warning ul{margin:8px 0 0;padding-left:18px}
 @media(max-width:900px){.executive-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.executive-metrics{gap:8px}.executive-metric{padding:12px}.executive-metric b{font-size:21px}.executive-secondary{grid-template-columns:1fr}}
+
+
+/* Birlik / birim yönetimi */
+.org-unit-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.org-unit-check{display:flex;align-items:center;gap:8px}
+.org-unit-card{padding:16px 0;border-bottom:1px solid var(--line)}
+.org-unit-card:last-child{border-bottom:0}
+.org-unit-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.org-unit-head h4{margin:5px 0;font-size:17px;color:#1b344b}
+.org-unit-head p{margin:4px 0}
+.org-unit-state{font-size:11px;padding:5px 9px;border-radius:99px;background:#f1f2f4;color:#68717a;white-space:nowrap}
+.org-unit-state.active{background:#edf6ef;color:#2f7042}
+.org-unit-members{margin:12px 0;font-size:13px}
+.org-unit-members ul{padding-left:18px;margin:8px 0}
+.org-unit-members li{padding:5px 0}
+.org-unit-members .text-btn{margin-left:8px}
+@media(max-width:760px){.org-unit-layout{grid-template-columns:1fr}.org-unit-head{align-items:flex-start}}
