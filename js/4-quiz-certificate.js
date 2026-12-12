@@ -145,6 +145,7 @@ function printCertificate(certificate) {
   const issueDate = esc(certificate.issue_date || "-");
   const endDate = esc(certificate.end_date || "Süresiz");
   const statusText = certificate.status === "valid" && (!certificate.end_date || certificate.end_date >= todayISO()) ? "GEÇERLİ" : "SÜRESİ DOLMUŞ / İPTAL";
+  const verifyUrl = window.location.origin + window.location.pathname + "?cert=" + encodeURIComponent(certificate.certificate_no || "");
   printWindow.document.open();
   printWindow.document.write(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>${courseTitle} - ${certNo}</title>
   <style>
@@ -156,14 +157,14 @@ function printCertificate(certificate) {
   .name{font:bold 31px Georgia;color:#17334b;margin:14px 0 8px;border-bottom:1px solid #b89555;padding:0 35px 9px}
   .course{font:bold 21px Georgia;margin:12px 0 18px;color:#8d6c37}.detail{font:12px Arial;line-height:2;color:#526273}
   .footer{position:absolute;bottom:13mm;left:20mm;right:20mm;display:flex;justify-content:space-between;font:11px Arial;color:#526273}
-  .no{font:bold 12px Arial;letter-spacing:1px}.status{position:absolute;top:14mm;right:17mm;font:bold 10px Arial;color:#53745d}
+  .no{font:bold 12px Arial;letter-spacing:1px}.status{position:absolute;top:14mm;right:17mm;font:bold 10px Arial;color:#53745d}.qr{position:absolute;right:19mm;bottom:27mm;text-align:center;font:9px Arial;color:#526273}.qr img{display:block;margin:0 auto 4px;width:78px;height:78px}
   @media print{body{background:#fff}.sheet{height:186mm;break-inside:avoid}}
   </style></head><body><main class="sheet"><div class="status">${statusText}</div><div class="seal">MSB</div><div class="org">MSB · AKADEMİ</div><div class="rule"></div>
   <h1>${esc(certificate.certificate_type || "BAŞARI SERTİFİKASI")}</h1><p class="lead">Aşağıda adı belirtilen katılımcının</p>
   <div class="name">${fullName}</div><p class="lead">“${courseTitle}” eğitimini başarıyla tamamladığını belgelemektedir.</p>
   <div class="rule"></div><div class="detail">Düzenlenme tarihi: ${issueDate}<br>Geçerlilik sonu: ${endDate}</div>
-  <div class="footer"><span class="no">BELGE NO: ${certNo}</span><span>Belge doğrulama: Portal / Belge Doğrulama</span></div></main>
-  <script>window.onload=()=>setTimeout(()=>window.print(),300);<\/script></body></html>`);
+  <div class="qr"><div id="certificate-qr"></div>QR ile doğrula</div><div class="footer"><span class="no">BELGE NO: ${certNo}</span><span>Belge doğrulama: Portal / Belge Doğrulama</span></div></main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><script>window.onload=()=>{new QRCode(document.getElementById("certificate-qr"),{text:"${verifyUrl}",width:78,height:78});setTimeout(()=>window.print(),900)};<\/script></body></html>`);
   printWindow.document.close();
 }
 
