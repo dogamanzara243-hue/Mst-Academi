@@ -130,3 +130,19 @@
   .training-admin-actions{width:100%}
   .training-admin-actions .small-btn{flex:1}
 }
+
+
+/* Eğitim katılım ve devam durumu */
+.training-register-btn{margin-top:12px}
+.training-attendance-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.training-attendance-item b{font-size:11px;color:#26394b}
+.training-attendance-item small{grid-column:1;color:var(--muted);font-size:10px}
+.attendance-status{font-size:10px;font-weight:800;padding:6px 9px;border-radius:20px;background:#eef1f4;color:#526274;white-space:nowrap}
+.status-present{background:#e7f5ee;color:#18734f}
+.status-absent{background:#fff0f0;color:#a33}
+.status-excused{background:#fff6e7;color:#8a672b}
+.attendance-summary{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0;padding:12px;background:#f3f6f8;border-radius:9px}
+.attendance-summary span{font-size:11px;color:#5c6b7a}
+.attendance-summary b{color:#20374c}
+#admin-attendance-list{margin-top:14px}
+@media(max-width:760px){.attendance-summary{display:grid;grid-template-columns:1fr 1fr}.training-attendance-item{grid-template-columns:minmax(0,1fr) auto}#admin-attendance-list table{min-width:470px}}
