@@ -109,6 +109,7 @@ async function showAdmin() {
   document.getElementById("admin-content")?.classList.toggle("hidden", !ok);
   if (ok) {
     await loadAdminData();
+    if (typeof loadAdminAnnouncements === "function") await loadAdminAnnouncements();
   }
 }
 
