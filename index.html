@@ -88,6 +88,9 @@
           <form id="contact-form" class="stack">
             <label>Ad Soyad<input id="contact-name" class="field" required></label>
             <label>E-posta<input id="contact-email" type="email" class="field"></label>
+            <label>Kimlik türü<select id="contact-identity-type" class="field"><option value="sicil">Sicil</option><option value="tc">T.C. Kimlik</option></select></label>
+            <label>Sicil / T.C. numarası<input id="contact-identity-number" class="field" inputmode="numeric" autocomplete="off" required></label>
+            <label>Telefon (isteğe bağlı)<input id="contact-phone" type="tel" class="field"></label>
             <label>Konu<select id="contact-topic" class="field"><option>Katılım / Erişim Talebi</option><option>Eğitim Hakkında</option><option>Teknik Destek</option><option>Diğer</option></select></label>
             <label>Mesajın<textarea id="contact-message" class="field" rows="5" required></textarea></label>
             <button class="btn btn-primary">Başvuruyu gönder</button>
@@ -154,10 +157,10 @@
   <dialog id="admin-dialog" class="dialog"><form id="admin-login-form" class="stack"><button type="button" class="dialog-close" data-close="admin-dialog">×</button><span class="eyebrow">YÖNETİCİ</span><h2>Yönetici oturumu</h2><label>E-posta<input id="admin-email" class="field" type="email" required></label><label>Şifre<input id="admin-password" class="field" type="password" required></label><button class="btn btn-primary">Giriş yap</button><button type="button" id="admin-forgot-password" class="text-btn">Şifremi unuttum</button></form></dialog>
   <dialog id="password-recovery-dialog" class="dialog"><form id="password-recovery-form" class="stack"><span class="eyebrow">HESAP GÜVENLİĞİ</span><h2>Yeni şifre belirle</h2><p>Yönetici hesabın için yeni bir şifre oluştur.</p><label>Yeni şifre<input id="recovery-password" class="field" type="password" minlength="8" autocomplete="new-password" required></label><label>Yeni şifre tekrar<input id="recovery-password-confirm" class="field" type="password" minlength="8" autocomplete="new-password" required></label><button class="btn btn-primary">Şifreyi kaydet</button></form></dialog>
   <script src="js/1-config.js?v=1.1.7"></script>
-  <script src="js/2-auth-profile.js?v=1.1.10"></script>
+  <script src="js/2-auth-profile.js?v=1.1.11"></script>
   <script src="js/3-catalog-classroom.js?v=1.1.9"></script>
   <script src="js/4-quiz-certificate.js?v=1.1.7"></script>
-  <script src="js/5-admin-core.js?v=1.1.7"></script>
+  <script src="js/5-admin-core.js?v=1.1.8"></script>
   <script src="js/6-admin-reports.js?v=1.1.7"></script>
   <script src="js/7-app.js?v=1.1.11"></script>
 </body>
