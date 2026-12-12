@@ -240,3 +240,13 @@
 .unit-report-panel #unit-report-output{margin-top:18px}
 .unit-report-panel .report-metrics{margin:12px 0}
 @media print{.unit-report-panel .form-grid{display:none!important}.unit-report-panel{break-inside:avoid}}
+
+/* Toplu sınav sorusu ve sınav kâğıdı */
+.bulk-question-panel,.question-paper-panel{margin-top:16px}
+.bulk-question-card{border:1px solid var(--line);border-radius:11px;padding:14px;margin:12px 0;background:#fbfcfd}
+.bulk-question-card h4{margin:0 0 10px;color:#20374c}
+.bulk-question-card .form-grid{margin-top:10px}
+.bulk-question-card label{display:block}
+.bulk-question-panel #bulk-question-fields{max-height:680px;overflow:auto;padding-right:4px}
+.question-paper-panel .actions{display:flex;gap:9px;flex-wrap:wrap}
+@media(max-width:700px){.bulk-question-card .form-grid{grid-template-columns:1fr}.question-paper-panel .actions{display:grid}.question-paper-panel .btn{width:100%}}
