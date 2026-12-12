@@ -253,9 +253,7 @@ function renderClassroom(index) {
           <div class="lesson-text">${esc(lesson.content_text || "Bu ders için metin içeriği bulunmuyor.")}</div>
           <div class="actions" style="margin-top:16px; display:flex; gap:8px; flex-wrap:wrap;">
             ${hasPrev ? `<button type="button" class="btn btn-soft" id="prev-lesson">← Önceki ders</button>` : ""}
-            <button type="button" class="btn btn-primary" id="complete-lesson" ${isCompleted ? "disabled" : ""}>
-              ${isCompleted ? "✓ Ders tamamlandı" : "Dersi tamamla"}
-            </button>
+            ${!lesson.video_url || !isYouTubeVideo(lesson.video_url) ? `<button type="button" class="btn btn-primary" id="complete-lesson" ${isCompleted ? "disabled" : ""}>${isCompleted ? "✓ Ders tamamlandı" : "Dersi tamamla"}</button>` : isCompleted ? '<span class="btn btn-soft">✓ Ders tamamlandı</span>' : '<span class="muted">Video tamamlandığında ders otomatik tamamlanır.</span>'}
             ${hasNext ? `<button type="button" class="btn btn-soft" id="next-lesson">Sonraki ders →</button>` : ""}
           </div>
         `
@@ -283,6 +281,18 @@ function renderClassroom(index) {
 
   if (lesson.video_url && !isCompleted && !locked) {
     setupLessonVideo(lesson, index);
+  }
+}
+
+function isYouTubeVideo(url) {
+  try {
+    const u = new URL(url);
+    const host = u.hostname.toLowerCase();
+    const isYouTube = host === "youtu.be" || host.endsWith(".youtu.be") || host === "youtube.com" || host.endsWith(".youtube.com");
+    const id = host.includes("youtu.be") ? u.pathname.slice(1) : (u.searchParams.get("v") || u.pathname.split("/").pop());
+    return isYouTube && Boolean(id);
+  } catch {
+    return false;
   }
 }
 
