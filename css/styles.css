@@ -250,3 +250,24 @@
 .bulk-question-panel #bulk-question-fields{max-height:680px;overflow:auto;padding-right:4px}
 .question-paper-panel .actions{display:flex;gap:9px;flex-wrap:wrap}
 @media(max-width:700px){.bulk-question-card .form-grid{grid-template-columns:1fr}.question-paper-panel .actions{display:grid}.question-paper-panel .btn{width:100%}}
+
+
+/* Mobil yan menü kaydırma düzeltmesi */
+@media(max-width:760px){
+  .sidebar{
+    height:100vh;
+    height:100dvh;
+    overflow-y:auto;
+    overflow-x:hidden;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+    padding-bottom:calc(25px + env(safe-area-inset-bottom));
+  }
+  .sidebar .nav{
+    flex:0 0 auto;
+  }
+  .sidebar .side-bottom{
+    margin-top:18px;
+    flex:0 0 auto;
+  }
+}
