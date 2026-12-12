@@ -36,6 +36,7 @@ document.addEventListener("click", e => {
     if (tab.dataset.adminTab === "notifications" && typeof loadAdminNotifications === "function") loadAdminNotifications();
     if (tab.dataset.adminTab === "evaluations" && typeof loadAdminEvaluations === "function") loadAdminEvaluations();
     if (tab.dataset.adminTab === "calendar" && typeof loadAdminTrainingEvents === "function") { loadCourses().then(loadAdminTrainingEvents); }
+    if (tab.dataset.adminTab === "resources" && typeof loadAdminResources === "function") { loadCourses().then(loadAdminResources); }
     if (tab.dataset.adminTab === "reports" && typeof loadProgressReport === "function") loadProgressReport();
   }
 });
@@ -57,6 +58,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         showView(v);
         if (v === "courses") await loadCourses();
         if (v === "calendar") { await loadCourses(); await loadPublicTrainingCalendar(); }
+        if (v === "resources" && typeof loadPublicResources === "function") { await loadCourses(); await loadPublicResources(); }
         if (v === "my-certs") await showMyCertificates();
         if (v === "dashboard") { await showStudentDashboard(); if (typeof loadStudentNotifications === "function") await loadStudentNotifications(); }
       }
@@ -68,6 +70,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       showView(b.dataset.go);
       if (b.dataset.go === "courses") loadCourses();
       if (b.dataset.go === "calendar") { loadCourses().then(loadPublicTrainingCalendar); }
+      if (b.dataset.go === "resources" && typeof loadPublicResources === "function") { loadCourses().then(loadPublicResources); }
       if (b.dataset.go === "dashboard") { showStudentDashboard(); if (typeof loadStudentNotifications === "function") loadStudentNotifications(); }
       if (b.dataset.go === "my-certs") showMyCertificates();
     };
@@ -167,6 +170,12 @@ document.addEventListener("DOMContentLoaded", async () => {
       document.getElementById("admin-course-id").value = "";
     };
   }
+
+  const resourceForm = document.getElementById("resource-form");
+  const resourceReset = document.getElementById("resource-reset");
+  if (resourceForm) resourceForm.onsubmit = saveResource;
+  if (resourceReset) resourceReset.onclick = resetResourceForm;
+  ["resource-search","resource-category-filter","resource-course-filter"].forEach(id => { const el=document.getElementById(id); if(el) el.addEventListener(id==="resource-search"?"input":"change", renderPublicResources); });
 
   const notificationForm = document.getElementById("notification-form");
   if (notificationForm) notificationForm.onsubmit = sendAdminNotification;
