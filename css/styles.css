@@ -101,3 +101,32 @@
   #admin-tab-evaluations .evaluation-scores{gap:8px 14px}
   .evaluation-distribution-row{grid-template-columns:54px minmax(50px,1fr) 24px;gap:7px}
 }
+
+
+/* Eğitim takvimi */
+.training-calendar-list{display:grid;gap:12px}
+.training-event-card{display:grid;grid-template-columns:66px minmax(0,1fr);gap:16px;padding:18px;background:#fff;border:1px solid var(--line);border-radius:13px}
+.training-event-date{align-self:start;display:grid;place-content:center;text-align:center;min-height:68px;padding:8px;border-radius:10px;background:#f5f0e6;color:#8e6e39}
+.training-event-date b{font:800 24px Manrope;line-height:1.1}
+.training-event-date span{font-size:10px;font-weight:800;text-transform:uppercase;margin-top:4px}
+.training-event-body{min-width:0}
+.training-event-body h3{font:800 14px Manrope;color:#20374c;margin:0 0 7px}
+.training-event-body>p{font-size:11px;line-height:1.75;color:#5e6c7b;white-space:pre-wrap;margin:0 0 10px}
+.training-event-meta{display:flex;flex-wrap:wrap;gap:7px 16px;color:#657485;font-size:10px}
+.training-event-meta b{color:#31475b}
+.training-admin-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.training-admin-row:last-child{border-bottom:0}
+.training-admin-row>div:first-child{min-width:0}
+.training-admin-row b,.training-admin-row small{display:block}
+.training-admin-row b{font-size:11px;color:#20374c}
+.training-admin-row small{font-size:9px;color:var(--muted);line-height:1.6;margin-top:5px}
+.training-admin-actions{display:flex;gap:5px;flex-shrink:0}
+@media(max-width:760px){
+  .training-event-card{grid-template-columns:52px minmax(0,1fr);gap:11px;padding:13px}
+  .training-event-date{min-height:58px}
+  .training-event-date b{font-size:20px}
+  .training-event-meta{display:grid;gap:6px}
+  .training-admin-row{align-items:flex-start;flex-direction:column}
+  .training-admin-actions{width:100%}
+  .training-admin-actions .small-btn{flex:1}
+}
