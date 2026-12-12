@@ -3,6 +3,36 @@
 let currentProgressReportRows = [];
 let currentProgressReportTitle = "Msb-Academi";
 
+function getReportDateRange() {
+  const from = document.getElementById("report-date-from")?.value || "";
+  const to = document.getElementById("report-date-to")?.value || "";
+  return { from, to };
+}
+
+function applyReportDateRange(query, column, isDate = false) {
+  const { from, to } = getReportDateRange();
+  if (from) query = query.gte(column, from);
+  if (to) {
+    if (isDate) query = query.lte(column, to);
+    else {
+      const next = new Date(to + "T00:00:00");
+      next.setDate(next.getDate() + 1);
+      query = query.lt(column, next.toISOString());
+    }
+  }
+  return query;
+}
+
+function filterReportRows(rows, column, isDate = false) {
+  const { from, to } = getReportDateRange();
+  return (rows || []).filter(row => {
+    const raw = row[column];
+    if (!raw) return false;
+    const day = String(raw).slice(0, 10);
+    return (!from || day >= from) && (!to || day <= to);
+  });
+}
+
 
 async function loadOverallReportSummary() {
   const host = document.getElementById("report-overview");
