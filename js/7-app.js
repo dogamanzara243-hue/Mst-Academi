@@ -39,6 +39,7 @@ document.addEventListener("click", e => {
     if (tab.dataset.adminTab === "resources" && typeof loadAdminResources === "function") { loadCourses().then(loadAdminResources); }
     if (tab.dataset.adminTab === "reports" && typeof loadProgressReport === "function") loadProgressReport();
     if (tab.dataset.adminTab === "executive" && typeof loadExecutiveDashboard === "function") loadExecutiveDashboard();
+    if (tab.dataset.adminTab === "org-units" && typeof loadOrgUnits === "function") loadOrgUnits();
   }
 });
 
