@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#10243a">
   <meta name="description" content="Msb-Academi çevrimiçi eğitim ve belgelendirme portalı.">
   <title>Msb-Academi | Eğitim Portalı</title>
-  <link rel="stylesheet" href="css/styles.css?v=1.0.6">
+  <link rel="stylesheet" href="css/styles.css?v=1.0.7">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -150,7 +150,7 @@
           <div id="admin-tab-students" class="admin-pane"><div class="panel"><h3>İzinli kullanıcı ekle</h3><p class="muted">Katılımcı e-postası alınmaz; hesap kodu sicil/T.C. numarasından otomatik üretilir.</p><form id="student-form" class="form-grid"><label>Kimlik türü<select id="allow-identity-type" class="field"><option value="sicil">Sicil</option><option value="tc">T.C. Kimlik</option></select></label><label>Sicil / T.C.<input id="allow-id" class="field" required></label><label>Ad Soyad<input id="allow-name" class="field" required></label><label>Rütbe / Unvan<input id="allow-rank" class="field"></label><label>Kullanıcı türü<select id="allow-type" class="field"><option value="corporate">Kurumsal</option><option value="civil">Sivil</option></select></label><label>Telefon<input id="allow-phone" class="field" type="tel"></label><div class="span-2"><button class="btn btn-primary">İzin listesine ekle</button></div></form></div><div class="panel"><h3>İzin listesi</h3><div id="admin-students-list"></div></div></div>
           <div id="admin-tab-applications" class="admin-pane"><div class="panel"><h3>Gelen başvurular</h3><div id="admin-applications-list"></div></div></div>
           <div id="admin-tab-announcements" class="admin-pane"><div class="panel"><h3>Duyuru oluştur / düzenle</h3><form id="announcement-form" class="stack"><input type="hidden" id="announcement-id"><label>Duyuru başlığı<input id="announcement-title" class="field" maxlength="160" required></label><label>Duyuru içeriği<textarea id="announcement-body" class="field" rows="5" maxlength="8000" required></textarea></label><label>Önem seviyesi<select id="announcement-priority" class="field"><option value="normal">Normal</option><option value="important">Önemli</option><option value="urgent">Acil</option></select></label><label><input id="announcement-published" type="checkbox" checked> Yayımla</label><div class="actions"><button class="btn btn-primary">Duyuruyu kaydet</button><button type="button" id="announcement-reset" class="btn btn-soft">Formu temizle</button></div></form></div><div class="panel"><h3>Mevcut duyurular</h3><div id="admin-announcements-list"><p class="muted">Yükleniyor…</p></div></div></div>
-          <div id="admin-tab-reports" class="admin-pane"><div class="panel"><h3>Genel yönetici özeti</h3><div id="report-overview" class="summary-strip"><p class="muted">Genel istatistikler yükleniyor…</p></div><h3>Detaylı eğitim raporu</h3><label>Eğitim<select id="report-course" class="field"></select></label><div id="report-summary" class="summary-strip"></div><div id="report-table"></div><div class="report-actions"><button id="export-report-csv" class="btn btn-soft" type="button">Excel / CSV indir</button><button id="print-report" class="btn btn-primary" type="button">Çizelgeyi yazdır / PDF</button></div></div></div>
+          <div id="admin-tab-reports" class="admin-pane"><div class="panel"><h3>Rapor tarih aralığı</h3><div class="report-date-filters"><label>Başlangıç tarihi<input id="report-date-from" class="field" type="date"></label><label>Bitiş tarihi<input id="report-date-to" class="field" type="date"></label><button id="report-date-clear" class="btn btn-soft" type="button">Tarihleri temizle</button></div><p class="report-caption">Boş bırakılırsa tüm kayıtlar gösterilir. Ders ve sınav kayıtlarında tamamlanma tarihi, belgelerde düzenlenme tarihi esas alınır.</p><h3>Genel yönetici özeti</h3><div id="report-overview" class="summary-strip"><p class="muted">Genel istatistikler yükleniyor…</p></div><h3>Detaylı eğitim raporu</h3><label>Eğitim<select id="report-course" class="field"></select></label><div id="report-summary" class="summary-strip"></div><div id="report-table"></div><div class="report-actions"><button id="export-report-csv" class="btn btn-soft" type="button">Excel / CSV indir</button><button id="print-report" class="btn btn-primary" type="button">Çizelgeyi yazdır / PDF</button></div></div></div>
         </div>
       </section>
 
@@ -167,7 +167,7 @@
   <script src="js/3-catalog-classroom.js?v=1.1.9"></script>
   <script src="js/4-quiz-certificate.js?v=1.1.7"></script>
   <script src="js/5-admin-core.js?v=1.1.9"></script>
-  <script src="js/6-admin-reports.js?v=1.3.0"></script>
+  <script src="js/6-admin-reports.js?v=1.3.1"></script>
   <script src="js/7-app.js?v=1.1.13"></script>
   <script src="js/8-student-dashboard.js?v=1.0.0"></script>
   <script src="js/9-announcements.js?v=1.0.0"></script>
