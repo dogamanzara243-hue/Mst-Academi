@@ -92,3 +92,5 @@ document.addEventListener("click",async e=>{
 document.getElementById("org-unit-form")?.addEventListener("submit",saveOrgUnit);
 document.getElementById("org-unit-reset")?.addEventListener("click",resetOrgUnitForm);
 document.getElementById("org-member-form")?.addEventListener("submit",assignOrgMember);
+
+document.getElementById("org-units-refresh")?.addEventListener("click",loadOrgUnits);
