@@ -233,3 +233,10 @@
 .attendance-qr-image{display:flex;justify-content:center;align-items:center;width:max-content;max-width:100%;margin:14px auto;padding:12px;background:#fff;border-radius:8px}
 .attendance-qr-image img,.attendance-qr-image canvas{display:block;max-width:100%;height:auto}
 #attendance-qr-output>a{overflow-wrap:anywhere}
+
+
+/* Birlik / birim bazlı eğitim raporu */
+.unit-report-panel{margin-top:18px}
+.unit-report-panel #unit-report-output{margin-top:18px}
+.unit-report-panel .report-metrics{margin:12px 0}
+@media print{.unit-report-panel .form-grid{display:none!important}.unit-report-panel{break-inside:avoid}}
