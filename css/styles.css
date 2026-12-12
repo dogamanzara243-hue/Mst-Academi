@@ -214,3 +214,14 @@
 .personnel-history-section h3{margin:0 0 12px}
 #person-training-history .development-metrics{margin-top:14px}
 #history-print:disabled{opacity:.5;cursor:not-allowed}
+
+
+/* Belge geçerlilik ve yenileme takibi */
+.renewal-metrics{margin:14px 0}
+.renewal-state{display:inline-block;border-radius:20px;padding:5px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+.renewal-expired{background:#fce8e6;color:#a3261b}
+.renewal-soon{background:#fff2d8;color:#805400}
+.renewal-valid{background:#e5f3e9;color:#23613b}
+.renewal-unlimited{background:#e9eef5;color:#40566d}
+#admin-tab-certificate-renewals .form-grid{align-items:end}
+@media print{.admin-tabs,.page-intro,#admin-tab-certificate-renewals .form-grid,#admin-tab-certificate-renewals .section-head button{display:none!important}#admin-tab-certificate-renewals{display:block!important}.renewal-state{border:1px solid #999;background:#fff!important;color:#111!important}}
