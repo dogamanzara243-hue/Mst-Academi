@@ -33,6 +33,7 @@ document.addEventListener("click", e => {
     e.preventDefault();
     switchAdminTab(tab.dataset.adminTab);
     if (tab.dataset.adminTab === "announcements" && typeof loadAdminAnnouncements === "function") loadAdminAnnouncements();
+    if (tab.dataset.adminTab === "reports" && typeof loadProgressReport === "function") loadProgressReport();
   }
 });
 
