@@ -84,6 +84,7 @@ function showView(name, title) {
       home: "Ana Sayfa",
       dashboard: "Katılımcı Paneli",
       courses: "Eğitim Kataloğu",
+      calendar: "Eğitim Takvimi",
       "my-certs": "Belgelerim",
       verify: "Belge Doğrulama",
       contact: "Başvuru / İletişim",
