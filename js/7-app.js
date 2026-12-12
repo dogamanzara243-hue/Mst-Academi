@@ -52,6 +52,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         showView(v);
         if (v === "courses") await loadCourses();
         if (v === "my-certs") await showMyCertificates();
+        if (v === "dashboard") await showStudentDashboard();
       }
     });
   });
@@ -60,6 +61,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     b.onclick = () => {
       showView(b.dataset.go);
       if (b.dataset.go === "courses") loadCourses();
+      if (b.dataset.go === "dashboard") showStudentDashboard();
+      if (b.dataset.go === "my-certs") showMyCertificates();
     };
   });
 
