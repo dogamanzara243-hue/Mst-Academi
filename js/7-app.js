@@ -123,6 +123,17 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (contactForm) contactForm.onsubmit = submitContact;
   if (verifyForm) verifyForm.onsubmit = verifyCertificate;
 
+  // QR koduyla gelen belge numarasını otomatik doğrula.
+  const certificateCode = new URLSearchParams(window.location.search).get("cert");
+  if (certificateCode && verifyForm) {
+    const verifyInput = document.getElementById("verify-code");
+    if (verifyInput) {
+      verifyInput.value = certificateCode.trim().toUpperCase();
+      showView("verify", "Belge Doğrulama");
+      verifyForm.requestSubmit();
+    }
+  }
+
   const courseSearch = document.getElementById("course-search");
   const categoryFilter = document.getElementById("category-filter");
   if (courseSearch) courseSearch.oninput = filterCourses;
