@@ -39,30 +39,33 @@ async function startQuiz() {
   const area = document.getElementById("classroom");
   if (!area) return;
 
+  // Soru ve şık sırası her denemede karıştırılır; cevap anahtarı harfleri korunur.
+  const shuffledQuestions = [...data].sort(() => Math.random() - 0.5);
+  const shuffleChoices = q => ["a","b","c","d"]
+    .map(k => ({ key:k.toUpperCase(), text:q["option_"+k] }))
+    .sort(() => Math.random() - 0.5);
+
   area.innerHTML = `
-    <div class="panel">
+    <div class="panel quiz-shell">
       <span class="eyebrow">DEĞERLENDİRME · HAK: ${used + 1} / ${maxAttempts}</span>
       <h2>${esc(currentCourse.title)} · Sınav</h2>
-      <p class="muted">Geçme notu: <b>%${Number(currentCourse.passing_score || 70)}</b> · Tüm soruları işaretleyip sınavı tamamla.</p>
+      <p class="muted">Geçme notu: <b>%${Number(currentCourse.passing_score || 70)}</b> · ${shuffledQuestions.length} soru. Soru ve şık sırası karıştırılmıştır.</p>
+      <div class="quiz-progress"><span id="quiz-progress-fill"></span></div>
+      <p class="quiz-progress-label" id="quiz-progress-label">0 / ${shuffledQuestions.length} soru yanıtlandı</p>
       <form id="quiz-form" class="stack">
-        ${data
-          .map(
-            (q, i) => `
+        ${shuffledQuestions.map((q, i) => {
+          const choices = shuffleChoices(q);
+          return `
           <fieldset class="quiz-question">
             <legend><b>${i + 1}. ${esc(q.question_text)}</b></legend>
-            ${["a", "b", "c", "d"]
-              .map(
-                k => `
+            ${choices.map(choice => `
               <label class="choice">
-                <input type="radio" name="${esc(q.id)}" value="${k.toUpperCase()}" required>
-                ${k.toUpperCase()}) ${esc(q["option_" + k])}
-              </label>`
-              )
-              .join("")}
-          </fieldset>`
-          )
-          .join("")}
-        <div class="actions" style="display:flex; gap:8px;">
+                <input type="radio" name="${esc(q.id)}" value="${choice.key}" required>
+                ${choice.key}) ${esc(choice.text)}
+              </label>`).join("")}
+          </fieldset>`;
+        }).join("")}
+        <div class="quiz-submit-row">
           <button type="submit" class="btn btn-primary">Sınavı tamamla</button>
           <button type="button" class="btn btn-soft" id="quiz-cancel">Dersliğe dön</button>
         </div>
@@ -70,32 +73,47 @@ async function startQuiz() {
     </div>
   `;
 
+  const quizForm = document.getElementById("quiz-form");
+  const updateQuizProgress = () => {
+    const answered = shuffledQuestions.filter(q => quizForm.querySelector(`input[name="${CSS.escape(q.id)}"]:checked`)).length;
+    const fill = document.getElementById("quiz-progress-fill");
+    const label = document.getElementById("quiz-progress-label");
+    if (fill) fill.style.width = (answered / shuffledQuestions.length * 100) + "%";
+    if (label) label.textContent = `${answered} / ${shuffledQuestions.length} soru yanıtlandı`;
+  };
+  quizForm.addEventListener("change", updateQuizProgress);
   document.getElementById("quiz-cancel").onclick = () => renderClassroom(0);
 
-  document.getElementById("quiz-form").onsubmit = async e => {
+  quizForm.onsubmit = async e => {
     e.preventDefault();
     const fd = new FormData(e.target);
     const answers = {};
-    data.forEach(q => {
-      answers[q.id] = fd.get(q.id);
-    });
+    shuffledQuestions.forEach(q => { answers[q.id] = fd.get(q.id); });
+    const unanswered = shuffledQuestions.filter(q => !answers[q.id]).length;
+    if (unanswered) return toast(`${unanswered} soru henüz yanıtlanmadı.`, true);
+    if (!confirm("Sınavı tamamlayıp cevaplarını göndermek istiyor musun? Gönderimden sonra cevaplar değiştirilemez.")) return;
 
+    const submitButton = quizForm.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    submitButton.textContent = "Sonuç kaydediliyor…";
     const { data: result, error: submitError } = await sb.rpc("submit_course_quiz", {
       p_course_id: currentCourse.id,
       p_answers: answers
     });
-    if (submitError) return toast("Sınav kaydedilemedi: " + submitError.message, true);
+    if (submitError) {
+      submitButton.disabled = false;
+      submitButton.textContent = "Sınavı tamamla";
+      return toast("Sınav kaydedilemedi: " + submitError.message, true);
+    }
 
     currentProgress = await getProgress();
     area.innerHTML = `
       <div class="panel">
         <span class="eyebrow">SINAV SONUCU</span>
         <h2>Puanın: %${Number(result.score || 0)}</h2>
-        <p>${
-          result.passed
-            ? "Tebrikler, sınavı başarıyla geçtin. Belgeni şimdi oluşturabilirsin."
-            : "Bu kez geçme notuna ulaşamadın. Kalan sınav hakkın: " + Number(result.remaining ?? 0)
-        }</p>
+        <p>${result.passed
+          ? "Tebrikler, sınavı başarıyla geçtin. Belgeni şimdi oluşturabilirsin."
+          : "Bu kez geçme notuna ulaşamadın. Kalan sınav hakkın: " + Number(result.remaining ?? 0)}</p>
         ${result.passed ? `<form id="course-evaluation-form" class="stack evaluation-form"><h3>Eğitim değerlendirmesi</h3><p class="muted">Görüşlerin eğitimlerin geliştirilmesine katkı sağlar.</p><label>Eğitim içeriği <select name="content_rating" class="field" required><option value="">Puan seç</option><option value="5">5 - Çok iyi</option><option value="4">4 - İyi</option><option value="3">3 - Orta</option><option value="2">2 - Geliştirilmeli</option><option value="1">1 - Yetersiz</option></select></label><label>Anlatım ve sunum <select name="delivery_rating" class="field" required><option value="">Puan seç</option><option value="5">5 - Çok iyi</option><option value="4">4 - İyi</option><option value="3">3 - Orta</option><option value="2">2 - Geliştirilmeli</option><option value="1">1 - Yetersiz</option></select></label><label>Genel memnuniyet <select name="overall_rating" class="field" required><option value="">Puan seç</option><option value="5">5 - Çok iyi</option><option value="4">4 - İyi</option><option value="3">3 - Orta</option><option value="2">2 - Geliştirilmeli</option><option value="1">1 - Yetersiz</option></select></label><label>Görüş ve öneriler (isteğe bağlı)<textarea name="comment" class="field" rows="3" maxlength="2000"></textarea></label><button class="btn btn-soft" type="submit">Değerlendirmeyi gönder</button></form>` : ""}
         <div class="actions" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
           <button type="button" class="btn btn-primary" id="quiz-return">Dersliğe dön</button>
