@@ -38,3 +38,20 @@
 .report-date-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;align-items:end;gap:12px;margin:12px 0}
 .report-date-filters .btn{min-height:39px}
 @media(max-width:760px){.report-date-filters{grid-template-columns:1fr}.report-date-filters .btn{width:100%}}
+
+
+/* Katılımcı bildirim kutusu */
+.notification-inbox{margin-top:18px}
+.notification-inbox .section-head{margin:0 0 14px}
+.notification-inbox .section-head h2{font:800 19px Manrope;margin:5px 0}
+.notification-card{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:15px 0;border-bottom:1px solid var(--line)}
+.notification-card:last-child{border-bottom:0}
+.notification-copy{min-width:0;flex:1}
+.notification-heading{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.notification-heading>b{font-size:12px;color:#20374c}
+.notification-copy p{font-size:11px;line-height:1.7;color:#5e6c7b;white-space:pre-wrap;margin:7px 0}
+.notification-copy small{font-size:9px;color:var(--muted)}
+.notification-card.is-unread .notification-heading>b{font-weight:800}
+.notification-card.is-unread{border-left:3px solid #d1a44f;padding-left:12px}
+.notification-card.is-read{opacity:.78}
+@media(max-width:760px){.notification-card{align-items:flex-start;flex-direction:column}.notification-card .small-btn{align-self:flex-start}}
