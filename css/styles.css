@@ -29,3 +29,6 @@
 
 /* Gelişmiş yönetici raporları */
 .report-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}.report-metric{background:#f4f6f8;border:1px solid var(--line);border-radius:10px;padding:14px}.report-metric small{display:block;color:var(--muted);font-size:10px}.report-metric b{display:block;color:#1b344b;font:800 25px Manrope;margin-top:7px}.report-caption{font-size:11px;color:var(--muted);margin:8px 0 14px}.report-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}@media(max-width:760px){.report-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.report-metric{padding:11px}.report-metric b{font-size:22px}}
+
+/* Genel rapor özeti */
+#report-overview{margin:12px 0 24px;padding:0;background:transparent}.report-metric{min-width:0}
