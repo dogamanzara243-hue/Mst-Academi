@@ -157,6 +157,17 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (announcementForm) announcementForm.onsubmit = saveAnnouncement;
   if (announcementReset) announcementReset.onclick = resetAnnouncementForm;
 
+  const reportDateFrom = document.getElementById("report-date-from");
+  const reportDateTo = document.getElementById("report-date-to");
+  const reportDateClear = document.getElementById("report-date-clear");
+  if (reportDateFrom) reportDateFrom.onchange = loadProgressReport;
+  if (reportDateTo) reportDateTo.onchange = loadProgressReport;
+  if (reportDateClear) reportDateClear.onclick = () => {
+    if (reportDateFrom) reportDateFrom.value = "";
+    if (reportDateTo) reportDateTo.value = "";
+    loadProgressReport();
+  };
+
   const reportCourse = document.getElementById("report-course");
   const printReportBtn = document.getElementById("print-report");
   const exportReportBtn = document.getElementById("export-report-csv");
