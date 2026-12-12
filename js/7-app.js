@@ -41,6 +41,7 @@ document.addEventListener("click", e => {
     if (tab.dataset.adminTab === "executive" && typeof loadExecutiveDashboard === "function") loadExecutiveDashboard();
     if (tab.dataset.adminTab === "org-units" && typeof loadOrgUnits === "function") loadOrgUnits();
     if (tab.dataset.adminTab === "assignments" && typeof loadTrainingAssignments === "function") { prepareAssignmentForm(); loadTrainingAssignments(); }
+    if (tab.dataset.adminTab === "history" && typeof preparePersonnelHistory === "function") preparePersonnelHistory();
   }
 });
 
