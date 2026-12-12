@@ -40,12 +40,12 @@
   async function saveBulkQuestions(event) {
     event.preventDefault();
     if (bulkSaveInProgress) return;
-    bulkSaveInProgress = true;
     if (typeof checkAdmin !== "function" || !(await checkAdmin())) return notify("Yönetici yetkisi gerekli.", true);
     const courseId = selectedCourse();
     if (!courseId) return notify("Önce eğitim seçmelisiniz.", true);
     const form = event.currentTarget;
     if (!form.reportValidity()) return;
+    bulkSaveInProgress = true;
     const count = Number($("bulk-question-count").value);
     const questions = Array.from({length:count}, (_, index) => {
       const n=index+1, value=name => String(new FormData(form).get(name) || "").trim();
