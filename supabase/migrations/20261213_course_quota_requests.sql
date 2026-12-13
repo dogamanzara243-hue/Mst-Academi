@@ -47,6 +47,19 @@ with check (
   and reviewed_by is null
   and reviewed_at is null
   and request_date = current_date
+  and public.can_access_course(course_id)
+  and exists (
+    select 1 from public.courses c
+    where c.id = course_id and c.is_published = true
+  )
+  and exists (
+    select 1 from public.daily_course_usage u
+    join public.courses c on c.id = u.course_id
+    where u.user_id = auth.uid()
+      and u.course_id = course_id
+      and u.usage_date = current_date
+      and u.completed_count >= coalesce(c.daily_limit, 2)
+  )
 );
 
 drop policy if exists "quota_requests_admin_update" on public.course_quota_requests;
@@ -82,7 +95,7 @@ begin
   if auth.uid() is null or not public.is_admin() then
     raise exception 'Yönetici yetkisi gerekli';
   end if;
-  if p_decision not in ('approved','rejected') then
+  if p_decision is null or p_decision not in ('approved','rejected') then
     raise exception 'Geçersiz karar';
   end if;
 
