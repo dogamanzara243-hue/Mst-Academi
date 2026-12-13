@@ -17,6 +17,7 @@
       <div class="side-user"><span class="muted">Oturum</span><strong id="side-user">Misafir kullanıcı</strong></div>
       <nav class="nav">
         <button data-view="home" class="nav-link active">⌂ <span>Ana Sayfa</span></button>
+        <button data-view="about" class="nav-link">ⓘ <span>Hakkında / İlk Kullanım</span></button>
         <button data-view="dashboard" class="nav-link">▦ <span>Katılımcı Paneli</span></button>
         <button data-view="courses" class="nav-link">▤ <span>Eğitim Kataloğu</span></button>
         <button data-view="calendar" class="nav-link">▦ <span>Eğitim Takvimi</span></button>
@@ -47,7 +48,9 @@
       <section id="view-home" class="view active">
         <div class="home-welcome"><div><span class="eyebrow">MSB-AKADEMİ · DİJİTAL ÖĞRENME PLATFORMU</span><h2>Eğitimde gelişim,<br><em>görevde yetkinlik.</em></h2><p>Bilgini güncelle, mesleki gelişimini destekle. Eğitimlerini, değerlendirmelerini ve belgelerini güvenli tek merkezden takip et.</p><div class="home-actions"><button class="btn btn-gold" data-go="courses">Eğitim kataloğunu keşfet <b>→</b></button><button class="home-secondary" data-go="my-certs">Belgelerimi görüntüle</button></div></div><div class="welcome-seal"><div class="seal-ring"><span>MSB</span><b>AKADEMİ</b><small>EĞİTİM · GELİŞİM · BAŞARI</small></div></div></div>
         <div class="home-highlights"><article><span class="highlight-icon">01</span><div><b>Planlı öğrenme</b><small>Kendi eğitim akışını takip et</small></div></article><article><span class="highlight-icon">02</span><div><b>Ölçülebilir gelişim</b><small>Ders ve sınav ilerlemeni izle</small></div></article><article><span class="highlight-icon">03</span><div><b>Güvenilir belgelendirme</b><small>Belgelerini tek yerden doğrula</small></div></article></div>
+        <div id="ad-slot-top" class="ad-slot ad-slot-top"></div>
         <section class="announcement-section"><div class="section-head"><div><span class="eyebrow">GÜNCEL BİLGİLENDİRMELER</span><h2>Duyurular</h2></div></div><div id="public-announcements" class="announcement-list"><p class="muted">Duyurular yükleniyor…</p></div></section>
+        <div id="ad-slot-middle" class="ad-slot ad-slot-middle"></div>
         <div class="section-head"><div><span class="eyebrow">BAŞLANGIÇ NOKTAN</span><h2>Öğrenme yolculuğuna başla</h2><p class="section-subtitle">İhtiyacın olan eğitim ve araçlara hızlıca ulaş.</p></div></div>
         <div class="feature-grid home-feature-grid">
           <article class="feature"><b>01 / EĞİTİM</b><h3>Eğitim Kataloğu</h3><p>Görev ve gelişim hedeflerine uygun yayınlanmış eğitimleri incele.</p><button class="feature-link" data-go="courses">Eğitimleri incele →</button></article>
@@ -56,6 +59,19 @@
         </div>
         <div class="section-head"><div><span class="eyebrow">KATALOĞUMUZ</span><h2>Öne çıkan eğitimler</h2></div><button class="text-btn" data-go="courses">Tümünü gör →</button></div>
         <div id="home-courses" class="course-grid"><div class="loading">Eğitimler yükleniyor…</div></div>
+        <div id="ad-slot-bottom" class="ad-slot ad-slot-bottom"></div>
+      </section>
+
+      <section id="view-about" class="view">
+        <div class="page-intro"><span class="eyebrow">MSB-AKADEMİ</span><h2>Hakkında ve İlk Kullanım Rehberi</h2><p>Portala ilk kez gelen kullanıcıların izlemesi gereken adımlar.</p></div>
+        <div class="about-steps">
+          <article class="panel"><span class="about-step-no">01</span><h3>İlk olarak iletişim / başvuru gönderin</h3><p>Portala katılmak için önce <b>Başvuru / İletişim</b> bölümünden ad-soyad, kimlik türü, sicil veya T.C. numarası ve talep mesajınızı gönderin. Başvurunuz yetkili tarafından incelenir.</p><button class="btn btn-primary" data-go="contact">İlk başvuruyu gönder</button></article>
+          <article class="panel"><span class="about-step-no">02</span><h3>Başvurunun onaylanmasını bekleyin</h3><p>Başvurunuz kontrol edilir. Erişim için izin listesine eklenmeniz gerekir. Onay süreci tamamlanmadan kayıt denemesi yaparsanız eşleştirme başarısız olabilir.</p></article>
+          <article class="panel"><span class="about-step-no">03</span><h3>İlk kez kayıt olun</h3><p>Başvurunuz onaylandıktan sonra <b>Giriş Yap</b> düğmesine basın. Kimlik türünüzü seçin, sicil / T.C. numaranızı ve en az 8 karakterli kendi şifrenizi girin. Ardından <b>İlk kez kayıt ol</b> seçeneğini kullanın.</p><button class="btn btn-soft" id="about-register-open">Kayıt / giriş ekranını aç</button></article>
+          <article class="panel"><span class="about-step-no">04</span><h3>Sonraki girişleriniz</h3><p>Hesabınız oluşturulduktan sonra aynı kimlik türü, sicil / T.C. numarası ve şifreyle <b>Giriş yap</b> seçeneğini kullanın. Yeniden kayıt oluşturmayın.</p><button class="btn btn-soft" id="about-login-open">Giriş yap</button></article>
+          <article class="panel"><span class="about-step-no">05</span><h3>Eğitimlerinizi takip edin</h3><p>Eğitim Kataloğu bölümünden erişiminize açık eğitimleri seçin. Dersleri tamamlayın, varsa sınava girin ve tamamlanan eğitimlere ait belgelerinizi Belgelerim bölümünden takip edin.</p><button class="btn btn-soft" data-go="courses">Eğitim kataloğuna git</button></article>
+        </div>
+        <div class="panel about-help"><h3>Sorun mu yaşıyorsunuz?</h3><p>Başvuru, kayıt, giriş veya eğitim erişimiyle ilgili sorunlarda Başvuru / İletişim bölümünden mesaj gönderin.</p><button class="btn btn-primary" data-go="contact">Destek / iletişim</button></div>
       </section>
 
       <section id="view-dashboard" class="view">
@@ -134,7 +150,7 @@
         <div id="admin-gate" class="narrow panel"><span class="eyebrow">YÖNETİM</span><h2>Yönetici Paneli</h2><p>Yönetim işlemleri için yetkili yönetici hesabıyla oturum açmalısın.</p><button id="admin-login-open" class="btn btn-primary">Yönetici girişi</button></div>
         <div id="admin-content" class="hidden">
           <div class="page-intro"><span class="eyebrow">SİSTEM YÖNETİMİ</span><h2>Yönetim Paneli</h2><p>Eğitim içeriklerini, katılımcıları ve raporları yönet.</p></div>
-          <div class="admin-tabs"><button type="button" data-admin-tab="courses" class="active">Eğitimler</button><button type="button" data-admin-tab="lessons">Dersler</button><button type="button" data-admin-tab="questions">Sınav Soruları</button><button type="button" data-admin-tab="students">İzin Listesi</button><button type="button" data-admin-tab="applications">Başvurular</button><button type="button" data-admin-tab="announcements">Duyurular</button><button type="button" data-admin-tab="notifications">Bildirimler</button><button type="button" data-admin-tab="calendar">Eğitim Takvimi / Devam</button><button type="button" data-admin-tab="resources">Doküman Merkezi</button><button type="button" data-admin-tab="evaluations">Değerlendirmeler</button><button type="button" data-admin-tab="reports">Raporlar</button><button type="button" data-admin-tab="org-units">Birlik / Birim</button><button type="button" data-admin-tab="assignments">Zorunlu Eğitimler</button><button type="button" data-admin-tab="history">Personel Eğitim Geçmişi</button><button type="button" data-admin-tab="certificate-renewals">Belge Yenileme</button><button type="button" data-admin-tab="executive">Üst Yönetim</button></div>
+          <div class="admin-tabs"><button type="button" data-admin-tab="courses" class="active">Eğitimler</button><button type="button" data-admin-tab="lessons">Dersler</button><button type="button" data-admin-tab="questions">Sınav Soruları</button><button type="button" data-admin-tab="students">İzin Listesi</button><button type="button" data-admin-tab="applications">Başvurular</button><button type="button" data-admin-tab="announcements">Duyurular</button><button type="button" data-admin-tab="ads">Reklam Alanları</button><button type="button" data-admin-tab="notifications">Bildirimler</button><button type="button" data-admin-tab="calendar">Eğitim Takvimi / Devam</button><button type="button" data-admin-tab="resources">Doküman Merkezi</button><button type="button" data-admin-tab="evaluations">Değerlendirmeler</button><button type="button" data-admin-tab="reports">Raporlar</button><button type="button" data-admin-tab="org-units">Birlik / Birim</button><button type="button" data-admin-tab="assignments">Zorunlu Eğitimler</button><button type="button" data-admin-tab="history">Personel Eğitim Geçmişi</button><button type="button" data-admin-tab="certificate-renewals">Belge Yenileme</button><button type="button" data-admin-tab="executive">Üst Yönetim</button></div>
           <div id="admin-tab-courses" class="admin-pane active">
             <div class="panel"><h3>Yeni eğitim oluştur / düzenle</h3><form id="course-form" class="form-grid">
               <input type="hidden" id="admin-course-id">
@@ -179,6 +195,19 @@
           <div id="admin-tab-students" class="admin-pane"><div class="panel"><h3>İzinli kullanıcı ekle</h3><p class="muted">Katılımcı e-postası alınmaz; hesap kodu sicil/T.C. numarasından otomatik üretilir.</p><form id="student-form" class="form-grid"><label>Kimlik türü<select id="allow-identity-type" class="field"><option value="sicil">Sicil</option><option value="tc">T.C. Kimlik</option></select></label><label>Sicil / T.C.<input id="allow-id" class="field" required></label><label>Ad Soyad<input id="allow-name" class="field" required></label><label>Rütbe / Unvan<input id="allow-rank" class="field"></label><label>Kullanıcı türü<select id="allow-type" class="field"><option value="corporate">Kurumsal</option><option value="civil">Sivil</option></select></label><label>Telefon<input id="allow-phone" class="field" type="tel"></label><div class="span-2"><button class="btn btn-primary">İzin listesine ekle</button></div></form></div><div class="panel"><h3>İzin listesi</h3><div id="admin-students-list"></div></div></div>
           <div id="admin-tab-applications" class="admin-pane"><div class="panel"><h3>Gelen başvurular</h3><div id="admin-applications-list"></div></div></div>
           <div id="admin-tab-announcements" class="admin-pane"><div class="panel"><h3>Duyuru oluştur / düzenle</h3><form id="announcement-form" class="stack"><input type="hidden" id="announcement-id"><label>Duyuru başlığı<input id="announcement-title" class="field" maxlength="160" required></label><label>Duyuru içeriği<textarea id="announcement-body" class="field" rows="5" maxlength="8000" required></textarea></label><label>Önem seviyesi<select id="announcement-priority" class="field"><option value="normal">Normal</option><option value="important">Önemli</option><option value="urgent">Acil</option></select></label><label><input id="announcement-published" type="checkbox" checked> Yayımla</label><div class="actions"><button class="btn btn-primary">Duyuruyu kaydet</button><button type="button" id="announcement-reset" class="btn btn-soft">Formu temizle</button></div></form></div><div class="panel"><h3>Mevcut duyurular</h3><div id="admin-announcements-list"><p class="muted">Yükleniyor…</p></div></div></div>
+          <div id="admin-tab-ads" class="admin-pane">
+            <div class="panel"><h3>Reklam alanı ekle / düzenle</h3><form id="ad-form" class="form-grid">
+              <input type="hidden" id="ad-id">
+              <label class="span-2">Reklam başlığı<input id="ad-title" class="field" maxlength="160" required></label>
+              <label class="span-2">Görsel URL (isteğe bağlı)<input id="ad-image-url" class="field" type="url" placeholder="https://…"></label>
+              <label class="span-2">Yönlendirme bağlantısı (isteğe bağlı)<input id="ad-target-url" class="field" type="url" placeholder="https://…"></label>
+              <label>Gösterim alanı<select id="ad-position" class="field"><option value="top">Ana sayfa üst</option><option value="middle">Ana sayfa orta</option><option value="bottom">Ana sayfa alt</option></select></label>
+              <label>Sıralama<input id="ad-order" class="field" type="number" min="0" value="0"></label>
+              <label><input id="ad-active" type="checkbox" checked> Aktif / yayımla</label>
+              <div class="span-2 actions"><button class="btn btn-primary" type="submit">Reklamı kaydet</button><button class="btn btn-soft" type="button" id="ad-reset">Formu temizle</button></div>
+            </form></div>
+            <div class="panel"><h3>Kayıtlı reklam alanları</h3><p class="muted">Birden fazla reklam ekleyebilir, gösterim alanını değiştirebilir veya yayından kaldırabilirsiniz.</p><div id="admin-ads-list"><p class="muted">Reklamlar yükleniyor…</p></div></div>
+          </div>
           <div id="admin-tab-notifications" class="admin-pane"><div class="panel"><h3>Katılımcılara bildirim gönder</h3><form id="notification-form" class="stack"><label>Bildirim başlığı<input id="notification-title" class="field" maxlength="160" required></label><label>Bildirim metni<textarea id="notification-body" class="field" rows="4" maxlength="4000" required></textarea></label><label>Önem seviyesi<select id="notification-priority" class="field"><option value="normal">Normal</option><option value="important">Önemli</option><option value="urgent">Acil</option></select></label><label>Alıcı<select id="notification-target" class="field"><option value="all">Tüm katılımcılar</option></select></label><button class="btn btn-primary">Bildirimi yayımla</button></form></div><div class="panel"><h3>Gönderilen bildirimler</h3><div id="admin-notifications-list"></div></div></div><div id="admin-tab-calendar" class="admin-pane">
             <div class="panel"><h3>Eğitim planı oluştur / düzenle</h3>
               <form id="training-event-form" class="form-grid">
@@ -245,6 +274,7 @@
   <script src="js/21-qr-attendance.js?v=1.0.0"></script>
   <script src="js/22-unit-training-report.js?v=1.0.0"></script>
   <script src="js/23-question-paper-tools.js?v=1.0.2"></script>
+  <script src="js/24-portal-enhancements.js?v=1.0.0"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </body>
 </html>
