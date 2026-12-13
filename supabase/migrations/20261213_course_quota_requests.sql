@@ -39,6 +39,7 @@ as $function$
 declare
   lim integer;
   used_count integer;
+  extra_count integer := 0;
 begin
   if auth.uid() is null or not public.can_access_course(p_course_id) then
     return false;
@@ -47,12 +48,17 @@ begin
   from public.courses
   where id = p_course_id and is_published = true;
   if not found then return false; end if;
+  select coalesce(sum(extra_lessons),0)::integer into extra_count
+  from public.course_quota_grants
+  where user_id = auth.uid()
+    and course_id = p_course_id
+    and grant_date = current_date;
   select coalesce(completed_count,0) into used_count
   from public.daily_course_usage
   where user_id = auth.uid()
     and course_id = p_course_id
     and usage_date = current_date;
-  return coalesce(used_count,0) >= lim;
+  return coalesce(used_count,0) >= (lim + coalesce(extra_count,0));
 end
 $function$;
 
