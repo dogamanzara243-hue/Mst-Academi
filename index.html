@@ -152,7 +152,7 @@
         <div id="admin-gate" class="narrow panel"><span class="eyebrow">YÖNETİM</span><h2>Yönetici Paneli</h2><p>Yönetim işlemleri için yetkili yönetici hesabıyla oturum açmalısın.</p><button id="admin-login-open" class="btn btn-primary">Yönetici girişi</button></div>
         <div id="admin-content" class="hidden">
           <div class="page-intro"><span class="eyebrow">SİSTEM YÖNETİMİ</span><h2>Yönetim Paneli</h2><p>Eğitim içeriklerini, katılımcıları ve raporları yönet.</p></div>
-          <div class="admin-tabs"><button type="button" data-admin-tab="courses" class="active">Eğitimler</button><button type="button" data-admin-tab="lessons">Dersler</button><button type="button" data-admin-tab="questions">Sınav Soruları</button><button type="button" data-admin-tab="students">İzin Listesi</button><button type="button" data-admin-tab="applications">Başvurular</button><button type="button" data-admin-tab="announcements">Duyurular</button><button type="button" data-admin-tab="ads">Reklam Alanları</button><button type="button" data-admin-tab="quota">Ek Ders Talepleri</button><button type="button" data-admin-tab="notifications">Bildirimler</button><button type="button" data-admin-tab="calendar">Eğitim Takvimi / Devam</button><button type="button" data-admin-tab="resources">Doküman Merkezi</button><button type="button" data-admin-tab="evaluations">Değerlendirmeler</button><button type="button" data-admin-tab="reports">Raporlar</button><button type="button" data-admin-tab="org-units">Birlik / Birim</button><button type="button" data-admin-tab="assignments">Zorunlu Eğitimler</button><button type="button" data-admin-tab="history">Personel Eğitim Geçmişi</button><button type="button" data-admin-tab="certificate-renewals">Belge Yenileme</button><button type="button" data-admin-tab="executive">Üst Yönetim</button></div>
+          <div class="admin-tabs"><button type="button" data-admin-tab="courses" class="active">Eğitimler</button><button type="button" data-admin-tab="lessons">Dersler</button><button type="button" data-admin-tab="questions">Sınav Soruları</button><button type="button" data-admin-tab="students">İzin Listesi</button><button type="button" data-admin-tab="applications">Başvurular</button><button type="button" data-admin-tab="announcements">Duyurular</button><button type="button" data-admin-tab="ads">Reklam Alanları</button><button type="button" data-admin-tab="quota">Ek Ders Talepleri</button><button type="button" data-admin-tab="pricing">Fiyatlandırma (Taslak)</button><button type="button" data-admin-tab="notifications">Bildirimler</button><button type="button" data-admin-tab="calendar">Eğitim Takvimi / Devam</button><button type="button" data-admin-tab="resources">Doküman Merkezi</button><button type="button" data-admin-tab="evaluations">Değerlendirmeler</button><button type="button" data-admin-tab="reports">Raporlar</button><button type="button" data-admin-tab="org-units">Birlik / Birim</button><button type="button" data-admin-tab="assignments">Zorunlu Eğitimler</button><button type="button" data-admin-tab="history">Personel Eğitim Geçmişi</button><button type="button" data-admin-tab="certificate-renewals">Belge Yenileme</button><button type="button" data-admin-tab="executive">Üst Yönetim</button></div>
           <div id="admin-tab-courses" class="admin-pane active">
             <div class="panel"><h3>Yeni eğitim oluştur / düzenle</h3><form id="course-form" class="form-grid">
               <input type="hidden" id="admin-course-id">
@@ -211,6 +211,21 @@
             <div class="panel"><h3>Kayıtlı reklam alanları</h3><p class="muted">Birden fazla reklam ekleyebilir, gösterim alanını değiştirebilir veya yayından kaldırabilirsiniz.</p><div id="admin-ads-list"><p class="muted">Reklamlar yükleniyor…</p></div></div>
           </div>
           <div id="admin-tab-quota" class="admin-pane"><div class="panel"><h3>Ek ders hakkı talepleri</h3><p class="muted">Onaylanan talepler, seçilen eğitim ve gün için katılımcının günlük ders kotasına eklenir.</p><div id="admin-quota-requests"><p class="muted">Talepler yükleniyor…</p></div></div></div>
+          <div id="admin-tab-pricing" class="admin-pane">
+            <div class="panel">
+              <span class="eyebrow">ÖDEME ALTYAPISI · HAZIRLIK</span>
+              <h3>Eğitim fiyatlandırması (taslak)</h3>
+              <p class="muted">Bu alan yalnızca yönetici içindir. Ücret bilgileri taslak olarak saklanır. Şu aşamada ödeme alınmaz, dekont yüklenmez, katılımcıdan tahsilat istenmez ve eğitim erişimi hiçbir şekilde fiyatlandırmaya bağlanmaz.</p>
+              <form id="pricing-draft-form" class="form-grid">
+                <label class="span-2">Eğitim<select id="pricing-course" class="field" required><option value="">Eğitim seçin</option></select></label>
+                <label>Fiyatlandırma türü<select id="pricing-mode" class="field"><option value="free">Ücretsiz</option><option value="paid_draft">Ücretli (taslak)</option></select></label>
+                <label id="pricing-amount-wrap" class="hidden">Taslak ücret (₺)<input id="pricing-amount" class="field" type="number" min="0.01" step="0.01" placeholder="Örn. 250"></label>
+                <label class="span-2">Yönetici notu (isteğe bağlı)<textarea id="pricing-note" class="field" rows="2" maxlength="1000" placeholder="İç değerlendirme notu"></textarea></label>
+                <div class="span-2 actions"><button class="btn btn-primary" type="submit">Taslağı kaydet</button><button class="btn btn-soft" type="button" id="pricing-reset">Formu temizle</button></div>
+              </form>
+            </div>
+            <div class="panel"><h3>Kayıtlı taslak fiyatlandırmalar</h3><div id="admin-pricing-list"><p class="muted">Kayıtları görüntülemek için sekmeyi açın.</p></div></div>
+          </div>
           <div id="admin-tab-notifications" class="admin-pane"><div class="panel"><h3>Katılımcılara bildirim gönder</h3><form id="notification-form" class="stack"><label>Bildirim başlığı<input id="notification-title" class="field" maxlength="160" required></label><label>Bildirim metni<textarea id="notification-body" class="field" rows="4" maxlength="4000" required></textarea></label><label>Önem seviyesi<select id="notification-priority" class="field"><option value="normal">Normal</option><option value="important">Önemli</option><option value="urgent">Acil</option></select></label><label>Alıcı<select id="notification-target" class="field"><option value="all">Tüm katılımcılar</option></select></label><button class="btn btn-primary">Bildirimi yayımla</button></form></div><div class="panel"><h3>Gönderilen bildirimler</h3><div id="admin-notifications-list"></div></div></div><div id="admin-tab-calendar" class="admin-pane">
             <div class="panel"><h3>Eğitim planı oluştur / düzenle</h3>
               <form id="training-event-form" class="form-grid">
@@ -279,6 +294,7 @@
   <script src="js/23-question-paper-tools.js?v=1.0.2"></script>
   <script src="js/24-portal-enhancements.js?v=1.0.0"></script>
   <script src="js/25-quota-management.js?v=1.0.0"></script>
+  <script src="js/26-course-pricing-drafts.js?v=1.0.0"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </body>
 </html>
