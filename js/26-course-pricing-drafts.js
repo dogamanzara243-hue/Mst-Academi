@@ -6,13 +6,15 @@ async function applyPublicCoursePricing(courseRows) {
     price_amount: 0,
     currency: "TRY"
   }));
-  if (!sb) return defaults;
+  if (!sb) {
+    return defaults.map(course => ({ ...course, pricing_mode: "unavailable" }));
+  }
 
   const { data, error } = await sb.rpc("get_public_course_pricing");
   if (error) {
-    // Yeni RPC henüz veritabanına uygulanmadıysa mevcut katalog çalışmaya devam eder.
-    console.warn("Herkese açık fiyat bilgileri alınamadı; varsayılan ücretsiz gösteriliyor:", error.message);
-    return defaults;
+    // Fiyat servisi hazır değilse yanlışlıkla "Ücretsiz" göstermeyiz; katalog yine çalışır.
+    console.warn("Herkese açık fiyat bilgileri alınamadı:", error.message);
+    return defaults.map(course => ({ ...course, pricing_mode: "unavailable" }));
   }
 
   const pricingByCourse = new Map((data || []).map(row => [String(row.course_id), row]));
@@ -28,6 +30,9 @@ async function applyPublicCoursePricing(courseRows) {
 }
 
 function coursePricingLabel(course) {
+  if (course?.pricing_mode === "unavailable") {
+    return '<span class="course-price course-price-unavailable">Fiyat bilgisi alınamadı</span>';
+  }
   if (course?.pricing_mode === "paid_draft") {
     const amount = Number(course.price_amount || 0).toLocaleString("tr-TR", {
       minimumFractionDigits: 2,
