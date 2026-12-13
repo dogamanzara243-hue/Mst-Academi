@@ -21,6 +21,7 @@ function renderCourseCard(c) {
       </div>
       <div class="course-body">
         <h3>${esc(c.title)}</h3>
+        ${typeof coursePricingLabel === "function" ? coursePricingLabel(c) : '<span class="course-price course-price-free">Ücretsiz</span>'}
         <p>${esc((c.description || "Eğitim açıklaması henüz eklenmemiş.").slice(0, 130))}</p>
         <div class="course-meta">
           <span>◷ Günlük ${Number(c.daily_limit || 2)} ders</span>
@@ -138,6 +139,7 @@ async function openCourse(id) {
           <p>Sınav hakkı: <b>${Number(c.max_attempts || 3)}</b></p>
           <p>Belge geçerlilik: <b>${Number(c.validity_days || 1095)} gün</b></p>
           <p>Belge türü: <b>${esc(c.certificate_type || "Katılım Belgesi")}</b></p>
+          <p>Fiyat bilgisi: ${typeof coursePricingLabel === "function" ? coursePricingLabel(c) : '<span class="course-price course-price-free">Ücretsiz</span>'}</p>
           <button id="start-course" class="btn btn-primary full">Eğitime başla →</button>
         </div>
       </aside>
