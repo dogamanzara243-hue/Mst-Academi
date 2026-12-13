@@ -80,4 +80,5 @@ async function showStudentDashboard() {
       if (button.dataset.go === "my-certs") showMyCertificates();
     });
   });
+  if (typeof loadStudentQuotaPanel === "function") loadStudentQuotaPanel();
 }
