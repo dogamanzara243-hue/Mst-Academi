@@ -118,7 +118,9 @@ async function loadCourses() {
     toast("Eğitimler alınamadı: " + error.message, true);
     return;
   }
-  courses = data || [];
+  courses = typeof applyPublicCoursePricing === "function"
+    ? await applyPublicCoursePricing(data || [])
+    : (data || []);
   if (typeof renderCourseGrids === "function") renderCourseGrids();
   if (typeof populateCourseSelects === "function") populateCourseSelects();
 }
