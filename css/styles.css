@@ -250,3 +250,21 @@
 .bulk-question-panel #bulk-question-fields{max-height:680px;overflow:auto;padding-right:4px}
 .question-paper-panel .actions{display:flex;gap:9px;flex-wrap:wrap}
 @media(max-width:700px){.bulk-question-card .form-grid{grid-template-columns:1fr}.question-paper-panel .actions{display:grid}.question-paper-panel .btn{width:100%}}
+
+
+/* Hakkında / ilk kullanım ve yönetilebilir reklam alanları */
+.about-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.about-steps .panel{position:relative;padding:24px}
+.about-steps .panel p,.about-help p{font-size:12px;line-height:1.8;color:var(--muted);margin:0 0 16px}
+.about-step-no{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#f2eadb;color:#8b6b36;font-weight:800;margin-bottom:12px}
+.about-steps h3{margin:0 0 10px}
+.about-help{margin-top:15px}
+.ad-slot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:18px 0}
+.ad-card{display:flex;min-height:86px;overflow:hidden;border:1px solid var(--line);border-radius:13px;background:#fff;color:var(--ink);text-decoration:none;box-shadow:0 3px 14px #10243a05}
+.ad-card img{width:34%;min-width:100px;max-width:180px;object-fit:cover;background:#edf1f5}
+.ad-card-copy{padding:14px;display:flex;align-items:center;font-size:12px;font-weight:700;line-height:1.5}
+.ad-card:hover{box-shadow:var(--shadow);transform:translateY(-1px)}
+.ad-admin-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.ad-admin-row:last-child{border-bottom:0}
+.ad-admin-row small{display:block;color:var(--muted);margin-top:5px}
+@media(max-width:650px){.about-steps{grid-template-columns:1fr}.ad-card{min-height:76px}.ad-card img{width:30%;min-width:86px}}
