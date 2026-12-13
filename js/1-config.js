@@ -82,6 +82,7 @@ function showView(name, title) {
   if (titleEl) {
     titleEl.textContent = title || ({
       home: "Ana Sayfa",
+      about: "Hakkında / İlk Kullanım",
       dashboard: "Katılımcı Paneli",
       courses: "Eğitim Kataloğu",
       calendar: "Eğitim Takvimi",
