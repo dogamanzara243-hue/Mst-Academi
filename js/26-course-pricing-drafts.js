@@ -1,3 +1,43 @@
+/* Katılımcı ekranları için yalnızca güvenli, herkese açık fiyat alanlarını okur. */
+async function applyPublicCoursePricing(courseRows) {
+  const defaults = (courseRows || []).map(course => ({
+    ...course,
+    pricing_mode: "free",
+    price_amount: 0,
+    currency: "TRY"
+  }));
+  if (!sb) return defaults;
+
+  const { data, error } = await sb.rpc("get_public_course_pricing");
+  if (error) {
+    // Yeni RPC henüz veritabanına uygulanmadıysa mevcut katalog çalışmaya devam eder.
+    console.warn("Herkese açık fiyat bilgileri alınamadı; varsayılan ücretsiz gösteriliyor:", error.message);
+    return defaults;
+  }
+
+  const pricingByCourse = new Map((data || []).map(row => [String(row.course_id), row]));
+  return defaults.map(course => {
+    const row = pricingByCourse.get(String(course.id));
+    return row ? {
+      ...course,
+      pricing_mode: row.pricing_mode,
+      price_amount: row.price_amount,
+      currency: row.currency || "TRY"
+    } : course;
+  });
+}
+
+function coursePricingLabel(course) {
+  if (course?.pricing_mode === "paid_draft") {
+    const amount = Number(course.price_amount || 0).toLocaleString("tr-TR", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+    return `<span class="course-price course-price-draft">Ücretli (taslak): ${esc(amount)} ${esc(course.currency || "TRY")}</span>`;
+  }
+  return '<span class="course-price course-price-free">Ücretsiz</span>';
+}
+
 /* MSB-AKADEMI | Taslak eğitim fiyatlandırma yönetimi
    Bu modül ödeme almaz, dekont işlemez ve eğitim erişimini değiştirmez. */
 function pricingCourseOptions(selectedId = "") {
