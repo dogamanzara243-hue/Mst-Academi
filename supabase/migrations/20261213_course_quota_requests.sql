@@ -30,6 +30,35 @@ create table if not exists public.course_quota_grants (
   created_at timestamptz not null default now()
 );
 
+create or replace function public.can_request_course_quota(p_course_id uuid)
+returns boolean
+language plpgsql
+security definer
+set search_path to ''
+as $function$
+declare
+  lim integer;
+  used_count integer;
+begin
+  if auth.uid() is null or not public.can_access_course(p_course_id) then
+    return false;
+  end if;
+  select coalesce(daily_limit,2) into lim
+  from public.courses
+  where id = p_course_id and is_published = true;
+  if not found then return false; end if;
+  select coalesce(completed_count,0) into used_count
+  from public.daily_course_usage
+  where user_id = auth.uid()
+    and course_id = p_course_id
+    and usage_date = current_date;
+  return coalesce(used_count,0) >= lim;
+end
+$function$;
+
+revoke all on function public.can_request_course_quota(uuid) from public;
+grant execute on function public.can_request_course_quota(uuid) to authenticated;
+
 alter table public.course_quota_requests enable row level security;
 alter table public.course_quota_grants enable row level security;
 
@@ -48,18 +77,7 @@ with check (
   and reviewed_at is null
   and request_date = current_date
   and public.can_access_course(course_id)
-  and exists (
-    select 1 from public.courses c
-    where c.id = course_id and c.is_published = true
-  )
-  and exists (
-    select 1 from public.daily_course_usage u
-    join public.courses c on c.id = u.course_id
-    where u.user_id = auth.uid()
-      and u.course_id = course_id
-      and u.usage_date = current_date
-      and u.completed_count >= coalesce(c.daily_limit, 2)
-  )
+  and public.can_request_course_quota(course_id)
 );
 
 drop policy if exists "quota_requests_admin_update" on public.course_quota_requests;
