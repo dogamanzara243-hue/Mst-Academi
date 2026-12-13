@@ -3,6 +3,7 @@ async function showStudentDashboard() {
   const root = document.getElementById("student-dashboard");
   if (!root) return;
   if (!student) {
+    if (typeof loadStudentQuotaPanel === "function") loadStudentQuotaPanel();
     root.innerHTML = '<div class="dashboard-empty"><div class="dashboard-empty-mark">MSB</div><h3>Gelişim paneline hoş geldin</h3><p>İlerleme bilgilerini görmek için katılımcı hesabınla giriş yapmalısın.</p><button class="btn btn-primary" id="dashboard-login">Giriş yap</button></div>';
     document.getElementById("dashboard-login")?.addEventListener("click", openLogin);
     return;
