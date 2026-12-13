@@ -272,3 +272,10 @@
 
 /* Ek ders kotası */
 .quota-panel{margin-top:18px}.quota-panel .section-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.quota-request-list{margin-top:22px}.quota-request-row{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:13px 0;border-top:1px solid var(--line,#e5eaf0)}.quota-request-row small{display:block;color:var(--muted,#64748b);margin-top:4px}.quota-status{font-size:12px;font-weight:700;padding:5px 9px;border-radius:20px;background:#eef2f7;white-space:nowrap}.quota-status.approved{background:#e7f7ee;color:#176b3a}.quota-status.rejected{background:#fff0ef;color:#a12c24}.quota-admin-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}.quota-admin-actions input{max-width:220px}
+
+
+/* Taslak fiyat bilgisi — yalnızca bilgilendirme, ödeme/erişim kontrolü değildir */
+.course-price{display:inline-flex;align-items:center;max-width:100%;width:max-content;margin:0 0 8px;padding:6px 9px;border-radius:7px;font-size:10px;font-weight:800;line-height:1.4}
+.course-price-free{background:#edf6ef;color:#286342}
+.course-price-draft{background:#fff5e5;color:#805d25}
+.detail-side .course-price{margin:0 0 0 5px}
