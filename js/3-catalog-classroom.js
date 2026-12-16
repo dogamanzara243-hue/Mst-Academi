@@ -372,13 +372,37 @@ async function setupLessonVideo(lesson, index) {
           }, 500);
         },
         onStateChange: event => {
-          if (event.data === YT.PlayerState.ENDED && !completing) {
-            completing = true;
-            if (window.__msaVideoMonitor) clearInterval(window.__msaVideoMonitor);
-            completeLesson(lesson, index).catch(err =>
-              toast("Video tamamlandı ancak ders kaydedilemedi: " + (err?.message || String(err)), true)
-            );
+          if (event.data !== YT.PlayerState.ENDED || completing) return;
+
+          const p = window.__msaYouTubePlayer;
+          if (!p || typeof p.getDuration !== "function" || typeof p.getCurrentTime !== "function") {
+            toast("Video izleme durumu doğrulanamadı. Lütfen videoyu normal şekilde izleyerek tamamla.", true);
+            return;
           }
+
+          const duration = Number(p.getDuration()) || 0;
+          const currentTime = Number(p.getCurrentTime()) || 0;
+          // ENDED tek başına yeterli değildir: videonun büyük bölümü gerçekten izlenmiş olmalı.
+          // Tolerans, YouTube oynatıcı zamanlamasındaki küçük farkları karşılar.
+          const endTolerance = Math.max(5, Math.min(12, duration * 0.005));
+          const watchedToEnd = duration > 0 &&
+            furthest >= duration - endTolerance &&
+            currentTime >= duration - endTolerance;
+
+          if (!watchedToEnd) {
+            const resumeAt = Math.max(0, Math.min(furthest, Math.max(0, duration - 1)));
+            p.seekTo(resumeAt, true);
+            p.playVideo();
+            toast("Ders henüz tamamlanmadı. Videoyu atlamadan sonuna kadar izlemelisin.", true);
+            return;
+          }
+
+          completing = true;
+          if (window.__msaVideoMonitor) clearInterval(window.__msaVideoMonitor);
+          completeLesson(lesson, index).catch(err => {
+            completing = false;
+            toast("Video tamamlandı ancak ders kaydedilemedi: " + (err?.message || String(err)), true);
+          });
         }
       }
     });
