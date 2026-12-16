@@ -278,7 +278,7 @@ function renderClassroom(index) {
 
   const completeBtn = document.getElementById("complete-lesson");
   if (completeBtn && !isCompleted) {
-    completeBtn.onclick = () => completeLesson(lesson, index);
+    completeBtn.onclick = () => completeLesson(lesson, index).catch(err => toast("Ders tamamlanamadı: " + (err?.message || String(err)), true));
   }
 
   if (lesson.video_url && !isCompleted && !locked) {
@@ -349,6 +349,7 @@ async function setupLessonVideo(lesson, index) {
 
     let furthest = 0;
     let completing = false;
+    let lastSampleAt = 0;
 
     window.__msaYouTubePlayer = new YT.Player(holder.id, {
       videoId,
@@ -360,11 +361,18 @@ async function setupLessonVideo(lesson, index) {
       },
       events: {
         onReady: () => {
+          lastSampleAt = Date.now();
           window.__msaVideoMonitor = setInterval(() => {
             const p = window.__msaYouTubePlayer;
             if (!p || typeof p.getCurrentTime !== "function") return;
-            const t = p.getCurrentTime();
-            if (t > furthest + 2) {
+            const now = Date.now();
+            const elapsed = Math.max(0.5, (now - lastSampleAt) / 1000);
+            lastSampleAt = now;
+            const t = Number(p.getCurrentTime()) || 0;
+            // Mobil tarayıcı zamanlayıcıları gecikebilir. İzin verilen ilerleme,
+            // kontrol aralığına değil gerçekten geçen zamana göre hesaplanır.
+            const naturalAdvance = elapsed * 1.8 + 1.5;
+            if (t > furthest + naturalAdvance) {
               p.seekTo(furthest, true);
             } else if (t > furthest) {
               furthest = t;
@@ -384,7 +392,7 @@ async function setupLessonVideo(lesson, index) {
           const currentTime = Number(p.getCurrentTime()) || 0;
           // ENDED tek başına yeterli değildir: videonun büyük bölümü gerçekten izlenmiş olmalı.
           // Tolerans, YouTube oynatıcı zamanlamasındaki küçük farkları karşılar.
-          const endTolerance = Math.max(5, Math.min(12, duration * 0.005));
+          const endTolerance = Math.max(15, Math.min(25, duration * 0.01));
           const watchedToEnd = duration > 0 &&
             furthest >= duration - endTolerance &&
             currentTime >= duration - endTolerance;
@@ -419,7 +427,10 @@ async function completeLesson(lesson, index) {
     p_course_id: currentCourse.id,
     p_lesson_id: lesson.id
   });
-  if (error) return toast("İlerleme kaydedilemedi: " + error.message, true);
+  if (error) {
+    console.error("Ders tamamlama RPC hatası:", error);
+    throw new Error(error.message || "İlerleme kaydedilemedi");
+  }
 
   currentProgress = await getProgress();
   toast(data?.already_completed ? "Ders daha önce tamamlanmış." : "Ders tamamlandı.");
