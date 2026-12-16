@@ -281,7 +281,7 @@ function renderClassroom(index) {
     completeBtn.onclick = () => completeLesson(lesson, index).catch(err => toast("Ders tamamlanamadı: " + (err?.message || String(err)), true));
   }
 
-  if (lesson.video_url && !isCompleted && !locked) {
+  if (lesson.video_url && !locked) {
     setupLessonVideo(lesson, index);
   }
 }
