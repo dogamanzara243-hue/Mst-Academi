@@ -308,7 +308,12 @@ function videoEmbed(url) {
       id = u.searchParams.get("v") || u.pathname.split("/").pop();
     }
     if (id) {
-      return `<div id="lesson-youtube-player" class="video-frame" data-video-id="${esc(id)}"></div>`;
+      return `
+        <div id="lesson-youtube-player" class="video-frame" data-video-id="${esc(id)}"></div>
+        <div class="actions" style="margin-top:10px;">
+          <button type="button" class="btn btn-soft" onclick="restartLessonVideo()">↻ Videoyu Tekrar İzle</button>
+        </div>
+      `;
     }
     return `<a target="_blank" rel="noopener" class="btn btn-soft" href="${esc(url)}">Ders videosunu yeni sekmede aç</a>`;
   } catch {
@@ -417,6 +422,22 @@ async function setupLessonVideo(lesson, index) {
   } catch (err) {
     console.error("Video oynatıcı başlatılamadı:", err);
     toast("Video oynatıcı başlatılamadı. Sayfayı yenileyip tekrar dene.", true);
+  }
+}
+
+function restartLessonVideo() {
+  const player = window.__msaYouTubePlayer;
+  if (!player || typeof player.seekTo !== "function") {
+    toast("Video oynatıcı henüz hazır değil. Lütfen birkaç saniye sonra tekrar deneyin.", true);
+    return;
+  }
+
+  try {
+    player.seekTo(0, true);
+    if (typeof player.playVideo === "function") player.playVideo();
+  } catch (err) {
+    console.error("Video yeniden başlatılamadı:", err);
+    toast("Video yeniden başlatılamadı. Lütfen tekrar deneyin.", true);
   }
 }
 
