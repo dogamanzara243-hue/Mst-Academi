@@ -107,42 +107,71 @@
   function openExamPrint(courseTitle, questions, answerKey) {
     const win=window.open("","_blank","width=950,height=900");
     if(!win) return notify("Yazdırma penceresi açılamadı. Açılır pencere izni verin.",true);
+
     const questionHtml=questions.map((q,i)=>`
       <article class="question">
-        <p><b>${i+1}.</b> ${escHtml(q.question_text)}</p>
+        <p class="question-title"><b>Soru ${i+1}:</b> ${escHtml(q.question_text)}</p>
         <div class="choices">
-          <span>A) ${escHtml(q.option_a)}</span><span>B) ${escHtml(q.option_b)}</span>
-          <span>C) ${escHtml(q.option_c)}</span><span>D) ${escHtml(q.option_d)}</span>
+          <div><b>A)</b> ${escHtml(q.option_a)}</div>
+          <div><b>B)</b> ${escHtml(q.option_b)}</div>
+          <div><b>C)</b> ${escHtml(q.option_c)}</div>
+          <div><b>D)</b> ${escHtml(q.option_d)}</div>
         </div>
       </article>`).join("");
+
     const keyHtml=answerKey ? `
-      <section class="answer-key"><h2>CEVAP ANAHTARI</h2>
+      <section class="answer-key">
+        <h2>CEVAP ANAHTARI</h2>
         <div class="key-grid">${questions.map((q,i)=>`<span>${i+1}. <b>${escHtml(q.correct_option||"-")}</b></span>`).join("")}</div>
       </section>` : "";
+
     win.document.open();
-    win.document.write(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>${escHtml(courseTitle)} - Sınav Kâğıdı</title>
+    win.document.write(`<!doctype html><html lang="tr"><head><meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      <title>${escHtml(courseTitle)} - Sınav Soruları</title>
       <style>
-        @page{size:A4;margin:16mm}*{box-sizing:border-box}body{font:11pt Arial,sans-serif;color:#172d42;margin:0}
-        header{text-align:center;border-bottom:2px solid #263f55;padding-bottom:12px;margin-bottom:15px}
-        header .org{font-size:10pt;font-weight:bold;letter-spacing:2px}h1{font-size:17pt;margin:8px 0}
-        .meta{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:17px 0 20px}
-        .line{border-bottom:1px solid #333;min-height:27px;padding-top:8px}
-        .instructions{font-size:9pt;margin:10px 0 18px}
-        .question{break-inside:avoid;margin:0 0 16px}
-        .question p{line-height:1.5;margin:0 0 7px}
-        .choices{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;padding-left:18px}
-        .answer-key{break-before:page;border-top:2px solid #263f55;padding-top:15px}
-        .answer-key h2{text-align:center;font-size:16pt}
-        .key-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:25px}
-        .key-grid span{padding:8px;border:1px solid #ddd}
-        footer{margin-top:25px;text-align:center;font-size:8pt;color:#666}
-        @media print{button{display:none}}
+        @page{size:A4 portrait;margin:13mm 13mm 17mm}
+        *{box-sizing:border-box}
+        body{font-family:Arial,Helvetica,sans-serif;color:#18212b;margin:0;font-size:9.2pt;line-height:1.25}
+        .exam-header{border:1px solid #374151;border-bottom:2px solid #374151;padding:9px 12px 7px;margin:0 0 12px;background:#f8fafc;break-inside:avoid}
+        .exam-header h1{text-align:center;font-size:15pt;line-height:1.15;margin:0 0 3px;font-weight:800;text-transform:uppercase}
+        .exam-header h2{text-align:center;font-size:11pt;letter-spacing:.5px;margin:0 0 8px;font-weight:700}
+        .meta{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;row-gap:4px;border-top:1px solid #cbd5e1;padding-top:7px}
+        .meta-row{display:flex;align-items:flex-end;min-height:17px;gap:6px;font-size:8.5pt}
+        .meta-row strong{min-width:66px;font-weight:700}
+        .meta-row .fill{flex:1;border-bottom:1px dotted #64748b;min-height:14px}
+        .meta-row .fixed{min-width:100px}
+        .instructions{font-size:8pt;color:#374151;margin:0 0 9px}
+        .questions{column-count:2;column-gap:22px;column-rule:1px solid #d1d5db;column-fill:auto}
+        .question{display:inline-block;width:100%;break-inside:avoid;page-break-inside:avoid;vertical-align:top;margin:0 0 8px;padding:0 0 6px;border-bottom:1px solid #e5e7eb}
+        .question-title{font-weight:700;margin:0 0 4px;line-height:1.3}
+        .choices{display:grid;grid-template-columns:1fr 1fr;column-gap:9px;row-gap:3px;padding-left:2px;font-size:8.6pt;line-height:1.25}
+        .answer-key{break-before:page;page-break-before:always;padding-top:8px}
+        .answer-key h2{text-align:center;font-size:15pt;border-bottom:1px solid #64748b;padding-bottom:8px}
+        .key-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-top:18px}
+        .key-grid span{padding:7px;border:1px solid #cbd5e1;text-align:center}
+        .page-footer{position:fixed;bottom:-11mm;left:0;right:0;border-top:1px solid #cbd5e1;padding-top:4px;display:flex;justify-content:space-between;color:#64748b;font-size:7.5pt}
+        .page-no:after{content:"Sayfa " counter(page) " / " counter(pages)}
+        @media screen{body{max-width:210mm;margin:12px auto;padding:12mm;background:#fff;box-shadow:0 1px 8px #0002}.page-footer{display:none}}
+        @media print{.questions{column-fill:auto}.page-footer{display:flex}}
       </style></head><body>
-      <header><div class="org">MSB · AKADEMİ</div><h1>${escHtml(courseTitle)}<br>SINAV KÂĞIDI</h1><div>Başarı değerlendirme sınavı</div></header>
-      <div class="meta"><div class="line">Adı Soyadı:</div><div class="line">Sicil No:</div><div class="line">Birimi:</div><div class="line">Tarih:</div></div>
-      <p class="instructions">Açıklama: Her soru için doğru olduğunu düşündüğünüz yalnızca bir seçeneği işaretleyiniz. Sınav süresince cevaplarınızı kontrol ediniz.</p>
-      ${questionHtml}${keyHtml}<footer>MSB-AKADEMİ · Eğitim ve Değerlendirme</footer>
-      <script>window.onload=()=>setTimeout(()=>window.print(),300);<\/script>
+      <header class="exam-header">
+        <h1>${escHtml(courseTitle)}</h1>
+        <h2>SINAV SORULARI</h2>
+        <div class="meta">
+          <div class="meta-row"><strong>Adı Soyadı:</strong><span class="fill"></span></div>
+          <div class="meta-row"><strong>Tarih:</strong><span class="fixed">..... / ..... / 20.....</span></div>
+          <div class="meta-row"><strong>Rütbesi:</strong><span class="fill"></span></div>
+          <div class="meta-row"><strong>Sınav Süresi:</strong><span class="fixed">60 Dakika</span></div>
+          <div class="meta-row"><strong>Birliği:</strong><span class="fill"></span></div>
+          <div class="meta-row"><strong>İmza:</strong><span class="fixed"></span></div>
+        </div>
+      </header>
+      <p class="instructions">Açıklama: Her soru için doğru olduğunu düşündüğünüz yalnızca bir seçeneği işaretleyiniz.</p>
+      <main class="questions">${questionHtml}</main>
+      ${keyHtml}
+      <footer class="page-footer"><span>${escHtml(courseTitle)} Sınavı</span><span class="page-no"></span></footer>
+      <script>window.onload=()=>setTimeout(()=>window.print(),350);<\\/script>
       </body></html>`);
     win.document.close();
   }
