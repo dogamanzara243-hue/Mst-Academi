@@ -137,6 +137,40 @@ function populateCourseSelects() {
       el.dispatchEvent(new Event("change"));
     }
   });
+
+  ["lesson-list-course-filter", "question-list-course-filter"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const old = el.value;
+    el.innerHTML = '<option value="">Tüm eğitimler</option>' + courses
+      .map(c => `<option value="${esc(c.id)}">${esc(c.title)}</option>`)
+      .join("");
+    if (old && courses.some(c => String(c.id) === String(old))) el.value = old;
+  });
+}
+
+function renderAdminLessonList(rows) {
+  const filter = document.getElementById("lesson-list-course-filter")?.value || "";
+  const filtered = filter ? rows.filter(x => String(x.course_id) === String(filter)) : rows;
+  const target = document.getElementById("admin-lessons-list");
+  if (!target) return;
+  target.innerHTML = filtered.map(x => `
+    <div class="admin-row">
+      <div>${esc(x.title)}<small>${esc(courses.find(c => String(c.id) === String(x.course_id))?.title || "Eğitim bilgisi yok")}</small></div>
+      <button type="button" class="small-btn danger" data-delete="lessons" data-id="${esc(x.id)}">Sil</button>
+    </div>`).join("") || '<p class="muted">Bu eğitimde henüz ders yok.</p>';
+}
+
+function renderAdminQuestionList(rows) {
+  const filter = document.getElementById("question-list-course-filter")?.value || "";
+  const filtered = filter ? rows.filter(x => String(x.course_id) === String(filter)) : rows;
+  const target = document.getElementById("admin-questions-list");
+  if (!target) return;
+  target.innerHTML = filtered.map(x => `
+    <div class="admin-row">
+      <div>${esc(x.question_text)}<small>${esc(courses.find(c => String(c.id) === String(x.course_id))?.title || "Eğitim bilgisi yok")}</small></div>
+      <button type="button" class="small-btn danger" data-delete="quiz_questions" data-id="${esc(x.id)}">Sil</button>
+    </div>`).join("") || '<p class="muted">Bu eğitimde henüz sınav sorusu yok.</p>';
 }
 
 async function saveCourse(e) {
@@ -435,29 +469,19 @@ async function loadAdminData() {
       )
       .join("") || '<p class="muted">Eğitim yok.</p>';
 
-  document.getElementById("admin-lessons-list").innerHTML = le.error
-    ? "Dersler yüklenemedi: " + esc(le.error.message)
-    : (le.data || [])
-        .map(
-          x => `
-      <div class="admin-row">
-        <div>${esc(x.title)}<small>${esc(courses.find(c => c.id === x.course_id)?.title || "")}</small></div>
-        <button type="button" class="small-btn danger" data-delete="lessons" data-id="${esc(x.id)}">Sil</button>
-      </div>`
-        )
-        .join("") || '<p class="muted">Ders yok.</p>';
+  populateCourseSelects();
 
-  document.getElementById("admin-questions-list").innerHTML = qu.error
-    ? "Sorular yüklenemedi: " + esc(qu.error.message)
-    : (qu.data || [])
-        .map(
-          x => `
-      <div class="admin-row">
-        <div>${esc(x.question_text)}<small>${esc(courses.find(c => c.id === x.course_id)?.title || "")}</small></div>
-        <button type="button" class="small-btn danger" data-delete="quiz_questions" data-id="${esc(x.id)}">Sil</button>
-      </div>`
-        )
-        .join("") || '<p class="muted">Soru yok.</p>';
+  if (le.error) {
+    document.getElementById("admin-lessons-list").textContent = "Dersler yüklenemedi: " + le.error.message;
+  } else {
+    renderAdminLessonList(le.data || []);
+  }
+
+  if (qu.error) {
+    document.getElementById("admin-questions-list").textContent = "Sorular yüklenemedi: " + qu.error.message;
+  } else {
+    renderAdminQuestionList(qu.data || []);
+  }
 
   document.getElementById("admin-students-list").innerHTML = st.error
     ? "İzin listesi yüklenemedi: " + esc(st.error.message)
@@ -505,8 +529,6 @@ async function loadAdminData() {
             </div>`;
         })
         .join("") || '<p class="muted">Başvuru yok.</p>';
-
-  populateCourseSelects();
 
   document.querySelectorAll("[data-delete]").forEach(b => {
     b.onclick = () => deleteRow(b.dataset.delete, b.dataset.id);
