@@ -568,3 +568,25 @@ function editCourse(id) {
   switchAdminTab("courses");
   window.scrollTo({ top: 400, behavior: "smooth" });
 }
+
+
+/* Yönetici panelinden güvenli çıkış */
+async function logoutAdmin() {
+  if (!sb) return toast("Oturum bağlantısı bulunamadı.", true);
+  const button = document.getElementById("admin-logout");
+  if (button) button.disabled = true;
+  const { error } = await sb.auth.signOut();
+  if (error) {
+    if (button) button.disabled = false;
+    return toast("Yönetici oturumu kapatılamadı: " + error.message, true);
+  }
+  adminUser = null;
+  document.getElementById("admin-content")?.classList.add("hidden");
+  document.getElementById("admin-gate")?.classList.remove("hidden");
+  document.getElementById("admin-login-form")?.reset();
+  if (button) button.disabled = false;
+  toast("Yönetici oturumu kapatıldı.");
+  showView("home");
+}
+
+document.getElementById("admin-logout")?.addEventListener("click", logoutAdmin);
