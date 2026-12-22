@@ -116,16 +116,89 @@ function renderPage(course, slug) {
 
 
 function renderCatalogPage(items) {
-  const links = items.map(({ course, slug }) =>
-    `<li><a href="./${encodeURIComponent(slug)}/">${escapeHtml(course.title)}</a><p>${escapeHtml(String(course.description || "").replace(/\s+/g, " ").trim().slice(0, 180))}</p></li>`
-  ).join("\n");
+  const cards = items.map(({ course, slug }) => {
+    const title = String(course.title || "Eğitim").trim();
+    const description = String(course.description || "").replace(/\\s+/g, " ").trim();
+    const summary = description.length > 190 ? description.slice(0, 187).trimEnd() + "..." : description;
+    const category = String(course.category || "Genel");
+    const image = absoluteUrl(course.cover_image_url);
+    return `
+      <article class="course-card">
+        <a class="course-link" href="./${encodeURIComponent(slug)}/" aria-label="${escapeHtml(title)} eğitim tanıtım sayfasını aç">
+          ${image ? `<img class="course-image" src="${escapeHtml(image)}" alt="${escapeHtml(title)} eğitim görseli" loading="lazy">` : `<div class="course-image-placeholder" aria-hidden="true"><span>MSB AKADEMİ</span></div>`}
+          <div class="course-content">
+            <span class="category">${escapeHtml(category)}</span>
+            <h2>${escapeHtml(title)}</h2>
+            <p>${escapeHtml(summary || "Bu eğitim hakkında ayrıntılı bilgi için tanıtım sayfasını inceleyin.")}</p>
+            <span class="course-more">Eğitimi incele <span aria-hidden="true">→</span></span>
+          </div>
+        </a>
+      </article>`;
+  }).join("\\n");
+
   return `<!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Eğitimler | MSB Akademi</title>
 <meta name="description" content="MSB Akademi eğitim kataloğu. Yayındaki eğitimleri ve eğitim programlarını inceleyin.">
-<link rel="canonical" href="${SITE_URL}/egitimler/"><meta name="robots" content="index,follow">
-<style>body{font:16px/1.6 system-ui,sans-serif;background:#f4f6f8;color:#233449;margin:0}main{max-width:900px;margin:36px auto;padding:24px}h1{color:#10243a}li{background:white;padding:18px;margin:12px 0;border-radius:12px}a{color:#10243a;font-weight:700}p{color:#657487}</style></head>
-<body><main><a href="../">MSB Akademi ana sayfa</a><h1>Eğitim Kataloğu</h1><p>Yayındaki herkese açık eğitimleri inceleyin.</p><ul>${links || "<li>Şu anda yayınlanmış eğitim bulunmuyor.</li>"}</ul></main></body></html>`;
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="${SITE_URL}/egitimler/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:site_name" content="MSB Akademi">
+<meta property="og:title" content="Eğitimler | MSB Akademi">
+<meta property="og:description" content="MSB Akademi'de yayındaki herkese açık eğitimleri inceleyin.">
+<meta property="og:url" content="${SITE_URL}/egitimler/">
+<style>
+:root{color-scheme:light;--navy:#10243a;--gold:#c69a45;--ink:#233449;--muted:#657487;--paper:#f4f6f8;--line:#e4e9ef}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--navy);color:#fff;padding:18px max(22px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;align-items:center;gap:16px}
+header a{color:#fff;text-decoration:none;font-weight:700}
+.brand small{display:block;color:#cbd5df;font-size:12px;font-weight:500}
+main{max-width:1100px;margin:0 auto;padding:clamp(28px,5vw,56px) 20px 64px}
+.breadcrumb{display:inline-block;color:var(--navy);font-weight:700;text-decoration:none;margin-bottom:24px}
+.breadcrumb:hover{text-decoration:underline}
+.intro{margin-bottom:30px}
+.eyebrow{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+h1{color:var(--navy);font-size:clamp(32px,5vw,48px);line-height:1.15;margin:10px 0 12px}
+.lead{color:var(--muted);font-size:clamp(16px,2.2vw,19px);margin:0}
+.catalog-meta{color:var(--muted);font-size:14px;margin:22px 0 14px}
+.course-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:20px}
+.course-card{min-width:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 8px 24px #10243a0b;transition:transform .18s ease,box-shadow .18s ease}
+.course-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px #10243a14}
+.course-link{display:flex;height:100%;flex-direction:column;color:inherit;text-decoration:none}
+.course-image,.course-image-placeholder{display:block;width:100%;height:180px;object-fit:cover;background:#e9eef3}
+.course-image-placeholder{display:grid;place-items:center;background:linear-gradient(135deg,#10243a,#254765);color:#d9c18d;font-weight:800;letter-spacing:.16em;font-size:13px}
+.course-content{display:flex;flex:1;flex-direction:column;align-items:flex-start;padding:20px}
+.category{display:inline-block;background:#edf1f5;color:var(--navy);padding:5px 11px;border-radius:30px;font-size:12px;font-weight:750}
+h2{color:var(--navy);font-size:21px;line-height:1.3;margin:13px 0 8px}
+.course-content p{color:var(--muted);margin:0 0 20px;font-size:15px}
+.course-more{margin-top:auto;color:var(--navy);font-weight:800}
+.course-more span{color:var(--gold);padding-left:5px}
+.empty{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:24px}
+@media(max-width:520px){header{align-items:flex-start;flex-direction:column;padding:16px 20px}main{padding-left:16px;padding-right:16px}.course-image,.course-image-placeholder{height:160px}}
+@media(prefers-reduced-motion:reduce){.course-card{transition:none}.course-card:hover{transform:none}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="../">MSB Akademi<small>Eğitim ve Belgelendirme</small></a><a href="../">Ana sayfa →</a></header>
+<main>
+<a class="breadcrumb" href="../">← MSB Akademi ana sayfa</a>
+<section class="intro">
+<span class="eyebrow">MSB Akademi</span>
+<h1>Eğitim Kataloğu</h1>
+<p class="lead">Yayındaki herkese açık eğitimleri inceleyin.</p>
+</section>
+<p class="catalog-meta">${items.length} eğitim listeleniyor</p>
+${items.length ? `<section class="course-grid" aria-label="Yayınlanmış eğitimler">${cards}</section>` : `<div class="empty">Şu anda yayınlanmış herkese açık eğitim bulunmuyor.</div>`}
+</main>
+<footer>MSB Akademi · Eğitim ve Belgelendirme</footer>
+</body>
+</html>`;
 }
 
 async function main() {
