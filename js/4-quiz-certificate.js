@@ -155,8 +155,8 @@ async function issueCertificate() {
 
 async function printCertificate(certificate) {
   if (!student) return toast("Belge oluşturmak için giriş yapmalısın.", true);
-  let templateKey = "classic";
-  if (certificate.course_id) {
+  let templateKey = certificate.certificate_template || "classic";
+  if (!certificate.certificate_template && certificate.course_id) {
     const courseRow = courses.find(c => String(c.id) === String(certificate.course_id));
     templateKey = courseRow?.certificate_template || "classic";
     if (!courseRow) {
@@ -212,7 +212,7 @@ async function showMyCertificates() {
 
   const { data, error } = await sb
     .from("certificates")
-    .select("certificate_no,course_id,course_title,issue_date,end_date,status")
+    .select("certificate_no,course_id,course_title,issue_date,end_date,status,certificate_template")
     .eq("user_id", student.id)
     .order("created_at", { ascending: false });
 
