@@ -54,13 +54,22 @@ async function loadPublicAds() {
     middle: document.getElementById("ad-slot-middle"),
     bottom: document.getElementById("ad-slot-bottom")
   };
-  const { data, error } = await sb.from("ads")
+  let { data, error } = await sb.from("ads")
     .select("id,title,image_url,target_url,position,is_active,display_order,ad_type,adsense_client,adsense_slot")
     .eq("is_active", true)
     .order("display_order", { ascending: true });
+  // Migration henüz uygulanmadıysa mevcut özel reklamları eski şemayla göstermeye devam et.
   if (error) {
-    console.warn("Reklam alanları yüklenemedi:", error.message);
-    return;
+    const fallback = await sb.from("ads")
+      .select("id,title,image_url,target_url,position,is_active,display_order")
+      .eq("is_active", true)
+      .order("display_order", { ascending: true });
+    if (fallback.error) {
+      console.warn("Reklam alanları yüklenemedi:", error.message, fallback.error.message);
+      return;
+    }
+    data = (fallback.data || []).map(ad => ({ ...ad, ad_type: "custom" }));
+    error = null;
   }
   Object.entries(slots).forEach(([position, root]) => {
     if (!root) return;
