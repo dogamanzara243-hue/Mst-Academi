@@ -47,12 +47,50 @@ function renderAdsense(ad) {
     data-ad-format="auto" data-full-width-responsive="true"></ins>`;
 }
 
+function renderAdSlotMarkup(position) {
+  const id = ({
+    catalog_middle: "ad-slot-catalog-middle"
+  })[position];
+  return id ? `<div id="${id}" class="ad-slot hidden"></div>` : "";
+}
+
+function refreshPublicAdSlots() {
+  const slots = {
+    top: "ad-slot-top",
+    middle: "ad-slot-middle",
+    bottom: "ad-slot-bottom",
+    catalog_top: "ad-slot-catalog-top",
+    catalog_middle: "ad-slot-catalog-middle",
+    course_detail: "ad-slot-course-detail",
+    lesson_content: "ad-slot-lesson-content",
+    resources_bottom: "ad-slot-resources-bottom"
+  };
+  Object.entries(slots).forEach(([position, id]) => {
+    const root = document.getElementById(id);
+    if (!root) return;
+    const rows = (window.__msaPublicAds || []).filter(ad => (ad.position || "top") === position);
+    root.innerHTML = rows.map(ad => ad.ad_type === "adsense" ? renderAdsense(ad) : renderAdCard(ad)).filter(Boolean).join("");
+    root.classList.toggle("hidden", !root.innerHTML.trim());
+    root.querySelectorAll(".adsbygoogle").forEach(node => {
+      if (node.dataset.msaInitialized === "1") return;
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+        node.dataset.msaInitialized = "1";
+      } catch (error) { console.warn("AdSense reklamı başlatılamadı:", error); }
+    });
+  });
+}
 async function loadPublicAds() {
   if (!sb) return;
   const slots = {
     top: document.getElementById("ad-slot-top"),
     middle: document.getElementById("ad-slot-middle"),
-    bottom: document.getElementById("ad-slot-bottom")
+    bottom: document.getElementById("ad-slot-bottom"),
+    catalog_top: document.getElementById("ad-slot-catalog-top"),
+    catalog_middle: document.getElementById("ad-slot-catalog-middle"),
+    course_detail: document.getElementById("ad-slot-course-detail"),
+    lesson_content: document.getElementById("ad-slot-lesson-content"),
+    resources_bottom: document.getElementById("ad-slot-resources-bottom")
   };
   let { data, error } = await sb.from("ads")
     .select("id,title,image_url,target_url,position,is_active,display_order,ad_type,adsense_client,adsense_slot")
@@ -71,16 +109,8 @@ async function loadPublicAds() {
     data = (fallback.data || []).map(ad => ({ ...ad, ad_type: "custom" }));
     error = null;
   }
-  Object.entries(slots).forEach(([position, root]) => {
-    if (!root) return;
-    const rows = (data || []).filter(ad => (ad.position || "top") === position);
-    root.innerHTML = rows.map(ad => ad.ad_type === "adsense" ? renderAdsense(ad) : renderAdCard(ad)).filter(Boolean).join("");
-    root.classList.toggle("hidden", !root.innerHTML.trim());
-    root.querySelectorAll(".adsbygoogle").forEach(node => {
-      try { (window.adsbygoogle = window.adsbygoogle || []).push({}); }
-      catch (error) { console.warn("AdSense reklamı başlatılamadı:", error); }
-    });
-  });
+  window.__msaPublicAds = data || [];
+  refreshPublicAdSlots();
 }
 
 async function loadAdminAds() {
@@ -97,7 +127,7 @@ async function loadAdminAds() {
   }
   root.innerHTML = (data || []).map(ad => `
     <div class="ad-admin-row">
-      <div><b>${esc(ad.title)}</b><small>${ad.ad_type === "adsense" ? "Google AdSense" : "Özel reklam"} · ${esc(({top:"Ana sayfa üst",middle:"Ana sayfa orta",bottom:"Ana sayfa alt"})[ad.position] || ad.position || "Üst")} · ${ad.is_active ? "Yayında" : "Pasif"} · Sıra: ${Number(ad.display_order || 0)}</small></div>
+      <div><b>${esc(ad.title)}</b><small>${ad.ad_type === "adsense" ? "Google AdSense" : "Özel reklam"} · ${esc(({top:"Ana sayfa üst",middle:"Ana sayfa orta",bottom:"Ana sayfa alt",catalog_top:"Eğitim kataloğu üstü",catalog_middle:"Eğitim kataloğu ortası",course_detail:"Eğitim detay sayfası",lesson_content:"Ders içeriği altı",resources_bottom:"Doküman merkezi altı"})[ad.position] || ad.position || "Üst")} · ${ad.is_active ? "Yayında" : "Pasif"} · Sıra: ${Number(ad.display_order || 0)}</small></div>
       <div class="announcement-admin-actions"><button type="button" class="small-btn" data-ad-edit="${esc(ad.id)}">Düzenle</button><button type="button" class="small-btn danger" data-ad-delete="${esc(ad.id)}">Sil</button></div>
     </div>`).join("") || '<p class="muted">Henüz reklam eklenmemiş.</p>';
   root.querySelectorAll("[data-ad-edit]").forEach(button => {
