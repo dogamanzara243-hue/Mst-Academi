@@ -19,6 +19,34 @@ function renderAdCard(ad) {
     : `<div class="ad-card">${content}</div>`;
 }
 
+function validAdsenseClient(value) {
+  return /^ca-pub-[0-9]{16}$/.test(String(value || "").trim());
+}
+
+function validAdsenseSlot(value) {
+  return /^[0-9]{6,20}$/.test(String(value || "").trim());
+}
+
+function ensureAdsenseScript(client) {
+  const src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + encodeURIComponent(client);
+  if ([...document.scripts].some(script => script.src === src)) return;
+  const script = document.createElement("script");
+  script.async = true;
+  script.crossOrigin = "anonymous";
+  script.src = src;
+  document.head.appendChild(script);
+}
+
+function renderAdsense(ad) {
+  const client = String(ad.adsense_client || "").trim();
+  const slot = String(ad.adsense_slot || "").trim();
+  if (!validAdsenseClient(client) || !validAdsenseSlot(slot)) return "";
+  ensureAdsenseScript(client);
+  return `<ins class="adsbygoogle" style="display:block;min-height:90px"
+    data-ad-client="${esc(client)}" data-ad-slot="${esc(slot)}"
+    data-ad-format="auto" data-full-width-responsive="true"></ins>`;
+}
+
 async function loadPublicAds() {
   if (!sb) return;
   const slots = {
@@ -27,7 +55,7 @@ async function loadPublicAds() {
     bottom: document.getElementById("ad-slot-bottom")
   };
   const { data, error } = await sb.from("ads")
-    .select("id,title,image_url,target_url,position,is_active,display_order")
+    .select("id,title,image_url,target_url,position,is_active,display_order,ad_type,adsense_client,adsense_slot")
     .eq("is_active", true)
     .order("display_order", { ascending: true });
   if (error) {
@@ -37,8 +65,12 @@ async function loadPublicAds() {
   Object.entries(slots).forEach(([position, root]) => {
     if (!root) return;
     const rows = (data || []).filter(ad => (ad.position || "top") === position);
-    root.innerHTML = rows.map(renderAdCard).join("");
-    root.classList.toggle("hidden", rows.length === 0);
+    root.innerHTML = rows.map(ad => ad.ad_type === "adsense" ? renderAdsense(ad) : renderAdCard(ad)).filter(Boolean).join("");
+    root.classList.toggle("hidden", !root.innerHTML.trim());
+    root.querySelectorAll(".adsbygoogle").forEach(node => {
+      try { (window.adsbygoogle = window.adsbygoogle || []).push({}); }
+      catch (error) { console.warn("AdSense reklamı başlatılamadı:", error); }
+    });
   });
 }
 
@@ -56,7 +88,7 @@ async function loadAdminAds() {
   }
   root.innerHTML = (data || []).map(ad => `
     <div class="ad-admin-row">
-      <div><b>${esc(ad.title)}</b><small>${esc(({top:"Ana sayfa üst",middle:"Ana sayfa orta",bottom:"Ana sayfa alt"})[ad.position] || ad.position || "Üst")} · ${ad.is_active ? "Yayında" : "Pasif"} · Sıra: ${Number(ad.display_order || 0)}</small></div>
+      <div><b>${esc(ad.title)}</b><small>${ad.ad_type === "adsense" ? "Google AdSense" : "Özel reklam"} · ${esc(({top:"Ana sayfa üst",middle:"Ana sayfa orta",bottom:"Ana sayfa alt"})[ad.position] || ad.position || "Üst")} · ${ad.is_active ? "Yayında" : "Pasif"} · Sıra: ${Number(ad.display_order || 0)}</small></div>
       <div class="announcement-admin-actions"><button type="button" class="small-btn" data-ad-edit="${esc(ad.id)}">Düzenle</button><button type="button" class="small-btn danger" data-ad-delete="${esc(ad.id)}">Sil</button></div>
     </div>`).join("") || '<p class="muted">Henüz reklam eklenmemiş.</p>';
   root.querySelectorAll("[data-ad-edit]").forEach(button => {
@@ -71,15 +103,27 @@ async function saveAd(event) {
   event.preventDefault();
   if (!(await checkAdmin())) return toast("Yönetici yetkisi gerekli.", true);
   const id = document.getElementById("ad-id").value.trim();
+  const adType = document.getElementById("ad-type")?.value || "custom";
   const image = document.getElementById("ad-image-url").value.trim();
   const target = document.getElementById("ad-target-url").value.trim();
+  const adsenseClient = document.getElementById("ad-adsense-client")?.value.trim() || "";
+  const adsenseSlot = document.getElementById("ad-adsense-slot")?.value.trim() || "";
   if ((image && !adHttpUrl(image)) || (target && !adHttpUrl(target))) {
     return toast("Görsel ve yönlendirme adresleri http:// veya https:// ile başlamalı.", true);
   }
+  if (adType === "adsense" && ((adsenseClient && !validAdsenseClient(adsenseClient)) || (adsenseSlot && !validAdsenseSlot(adsenseSlot)))) {
+    return toast("AdSense yayıncı kimliği ca-pub- ve 16 rakamdan, reklam birimi kimliği ise rakamlardan oluşmalıdır.", true);
+  }
+  if (adType === "adsense" && Boolean(adsenseClient) !== Boolean(adsenseSlot)) {
+    return toast("AdSense için yayıncı kimliği ve reklam birimi kimliğini birlikte girin.", true);
+  }
   const payload = {
     title: document.getElementById("ad-title").value.trim(),
-    image_url: image || null,
-    target_url: target || null,
+    ad_type: adType,
+    adsense_client: adsenseClient || null,
+    adsense_slot: adsenseSlot || null,
+    image_url: adType === "custom" ? (image || null) : null,
+    target_url: adType === "custom" ? (target || null) : null,
     position: document.getElementById("ad-position").value,
     display_order: Math.max(0, Number(document.getElementById("ad-order").value || 0)),
     is_active: document.getElementById("ad-active").checked
@@ -98,6 +142,10 @@ function editAd(id, rows) {
   if (!ad) return;
   document.getElementById("ad-id").value = ad.id;
   document.getElementById("ad-title").value = ad.title || "";
+  document.getElementById("ad-type").value = ad.ad_type || "custom";
+  toggleAdTypeFields();
+  document.getElementById("ad-adsense-client").value = ad.adsense_client || "";
+  document.getElementById("ad-adsense-slot").value = ad.adsense_slot || "";
   document.getElementById("ad-image-url").value = ad.image_url || "";
   document.getElementById("ad-target-url").value = ad.target_url || "";
   document.getElementById("ad-position").value = ad.position || "top";
@@ -110,6 +158,10 @@ function resetAdForm() {
   document.getElementById("ad-form")?.reset();
   document.getElementById("ad-id").value = "";
   document.getElementById("ad-active").checked = true;
+  document.getElementById("ad-type").value = "custom";
+  document.getElementById("ad-adsense-client").value = "";
+  document.getElementById("ad-adsense-slot").value = "";
+  toggleAdTypeFields();
   document.getElementById("ad-order").value = "0";
 }
 
@@ -120,6 +172,14 @@ async function deleteAd(id) {
   if (error) return toast("Reklam silinemedi: " + error.message, true);
   await Promise.all([loadAdminAds(), loadPublicAds()]);
   toast("Reklam silindi.");
+}
+
+function toggleAdTypeFields() {
+  const type = document.getElementById("ad-type")?.value || "custom";
+  const custom = document.getElementById("ad-custom-fields");
+  const adsense = document.getElementById("ad-adsense-fields");
+  if (custom) custom.hidden = type !== "custom";
+  if (adsense) adsense.hidden = type !== "adsense";
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -133,6 +193,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
   document.getElementById("ad-reset")?.addEventListener("click", resetAdForm);
+  document.getElementById("ad-type")?.addEventListener("change", toggleAdTypeFields);
+  toggleAdTypeFields();
   document.addEventListener("click", event => {
     const tab = event.target instanceof Element ? event.target.closest('[data-admin-tab="ads"]') : null;
     if (tab) loadAdminAds();
