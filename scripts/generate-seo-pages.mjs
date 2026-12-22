@@ -114,6 +114,20 @@ function renderPage(course, slug) {
 </body></html>`;
 }
 
+
+function renderCatalogPage(items) {
+  const links = items.map(({ course, slug }) =>
+    `<li><a href="./${encodeURIComponent(slug)}/">${escapeHtml(course.title)}</a><p>${escapeHtml(String(course.description || "").replace(/\\s+/g, " ").trim().slice(0, 180))}</p></li>`
+  ).join("\\n");
+  return `<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eğitimler | MSB Akademi</title>
+<meta name="description" content="MSB Akademi eğitim kataloğu. Yayındaki eğitimleri ve eğitim programlarını inceleyin.">
+<link rel="canonical" href="${SITE_URL}/egitimler/"><meta name="robots" content="index,follow">
+<style>body{font:16px/1.6 system-ui,sans-serif;background:#f4f6f8;color:#233449;margin:0}main{max-width:900px;margin:36px auto;padding:24px}h1{color:#10243a}li{background:white;padding:18px;margin:12px 0;border-radius:12px}a{color:#10243a;font-weight:700}p{color:#657487}</style></head>
+<body><main><a href="../">MSB Akademi ana sayfa</a><h1>Eğitim Kataloğu</h1><p>Yayındaki herkese açık eğitimleri inceleyin.</p><ul>${links || "<li>Şu anda yayınlanmış eğitim bulunmuyor.</li>"}</ul></main></body></html>`;
+}
+
 async function main() {
   const { url, key } = readConfig();
   const endpoint = url + "/rest/v1/courses?select=id,title,description,category,audience_type,cover_image_url,is_published&is_published=eq.true&audience_type=eq.all&order=created_at.desc";
@@ -132,6 +146,7 @@ async function main() {
   const used = new Set();
   const currentPaths = [];
   const sitemapUrls = [];
+  const catalogItems = [];
   for (const course of courses) {
     if (!course?.id || !course?.title) continue;
     const slug = uniqueSlug(course, used);
@@ -141,6 +156,7 @@ async function main() {
     fs.writeFileSync(path.join(folder, "index.html"), renderPage(course, slug) + "\n", "utf8");
     currentPaths.push(relative);
     sitemapUrls.push(SITE_URL + "/egitimler/" + slug + "/");
+    catalogItems.push({ course, slug });
   }
 
   for (const oldPath of previous) {
