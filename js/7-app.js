@@ -173,8 +173,18 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const lessonListFilter = document.getElementById("lesson-list-course-filter");
   const questionListFilter = document.getElementById("question-list-course-filter");
+  const lessonCourseSelect = document.getElementById("lesson-course");
+  const questionCourseSelect = document.getElementById("question-course");
   if (lessonListFilter) lessonListFilter.onchange = () => renderAdminLessonList();
   if (questionListFilter) questionListFilter.onchange = () => renderAdminQuestionList();
+  if (lessonCourseSelect) lessonCourseSelect.addEventListener("change", () => {
+    if (lessonListFilter) lessonListFilter.value = lessonCourseSelect.value;
+    renderAdminLessonList();
+  });
+  if (questionCourseSelect) questionCourseSelect.addEventListener("change", () => {
+    if (questionListFilter) questionListFilter.value = questionCourseSelect.value;
+    renderAdminQuestionList();
+  });
   if (courseFormReset) {
     courseFormReset.onclick = () => {
       courseForm.reset();
