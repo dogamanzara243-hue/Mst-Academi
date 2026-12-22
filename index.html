@@ -202,8 +202,16 @@
             <div class="panel"><h3>Reklam alanı ekle / düzenle</h3><form id="ad-form" class="form-grid">
               <input type="hidden" id="ad-id">
               <label class="span-2">Reklam başlığı<input id="ad-title" class="field" maxlength="160" required></label>
-              <label class="span-2">Görsel URL (isteğe bağlı)<input id="ad-image-url" class="field" type="url" placeholder="https://…"></label>
-              <label class="span-2">Yönlendirme bağlantısı (isteğe bağlı)<input id="ad-target-url" class="field" type="url" placeholder="https://…"></label>
+              <label class="span-2">Reklam türü<select id="ad-type" class="field"><option value="custom">Özel reklam (görsel / bağlantı)</option><option value="adsense">Google AdSense (hesap onayından sonra)</option></select></label>
+              <div id="ad-custom-fields" class="span-2 form-grid">
+                <label class="span-2">Görsel URL (isteğe bağlı)<input id="ad-image-url" class="field" type="url" placeholder="https://…"></label>
+                <label class="span-2">Yönlendirme bağlantısı (isteğe bağlı)<input id="ad-target-url" class="field" type="url" placeholder="https://…"></label>
+              </div>
+              <div id="ad-adsense-fields" class="span-2 form-grid" hidden>
+                <label class="span-2">Yayıncı kimliği<input id="ad-adsense-client" class="field" placeholder="ca-pub-XXXXXXXXXXXXXXXX"></label>
+                <label class="span-2">Reklam birimi kimliği<input id="ad-adsense-slot" class="field" inputmode="numeric" placeholder="1234567890"></label>
+                <p class="muted span-2">Bu alanları AdSense hesabınız onaylandıktan ve reklam birimi oluşturulduktan sonra doldurun. Şimdilik boş bırakabilirsiniz; bu kayıt reklam göstermez.</p>
+              </div>
               <label>Gösterim alanı<select id="ad-position" class="field"><option value="top">Ana sayfa üst</option><option value="middle">Ana sayfa orta</option><option value="bottom">Ana sayfa alt</option></select></label>
               <label>Sıralama<input id="ad-order" class="field" type="number" min="0" value="0"></label>
               <label><input id="ad-active" type="checkbox" checked> Aktif / yayımla</label>
