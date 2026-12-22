@@ -32,15 +32,27 @@ function renderCourseCard(c) {
   `;
 }
 
+function buildCourseGridHtml(rows) {
+  const middle = Math.ceil(rows.length / 2);
+  const cards = rows.map((course, index) => {
+    const card = renderCourseCard(course);
+    if (index + 1 === middle && rows.length > 1) {
+      return card + (typeof renderAdSlotMarkup === "function" ? renderAdSlotMarkup("catalog_middle") : "");
+    }
+    return card;
+  });
+  return cards.join("");
+}
+
 function renderCourseGrids() {
   const visible = courses.filter(canAccessCourse);
   const html = visible.length
-    ? visible.map(renderCourseCard).join("")
+    ? buildCourseGridHtml(visible)
     : '<div class="panel"><p class="muted">Şu anda erişimine uygun yayınlanmış eğitim bulunmuyor.</p></div>';
 
   ["home-courses", "courses-grid"].forEach(id => {
     const el = document.getElementById(id);
-    if (el) el.innerHTML = html;
+    if (el) { el.innerHTML = html; if (typeof refreshPublicAdSlots === "function") refreshPublicAdSlots(); }
   });
 
   const cats = [...new Set(visible.map(c => c.category).filter(Boolean))];
@@ -73,8 +85,9 @@ function filterCourses() {
     });
 
   gridEl.innerHTML = rows.length
-    ? rows.map(renderCourseCard).join("")
+    ? buildCourseGridHtml(rows)
     : '<div class="panel"><p class="muted">Aramana uygun eğitim bulunamadı.</p></div>';
+  if (typeof refreshPublicAdSlots === "function") refreshPublicAdSlots();
 }
 
 async function openCourse(id) {
@@ -144,7 +157,9 @@ async function openCourse(id) {
         </div>
       </aside>
     </div>
+    <div id="ad-slot-course-detail" class="ad-slot hidden"></div>
   `;
+  if (typeof refreshPublicAdSlots === "function") refreshPublicAdSlots();
 
   document.getElementById("start-course").onclick = openClassroom;
   showView("course", "Eğitim Detayı");
@@ -260,9 +275,11 @@ function renderClassroom(index) {
           </div>
         `
         }
+        <div id="ad-slot-lesson-content" class="ad-slot hidden"></div>
       </article>
     </div>
   `;
+  if (typeof refreshPublicAdSlots === "function") refreshPublicAdSlots();
 
   document.getElementById("back-detail").onclick = () => openCourse(currentCourse.id);
   document.querySelectorAll("[data-lesson]").forEach(b => {
