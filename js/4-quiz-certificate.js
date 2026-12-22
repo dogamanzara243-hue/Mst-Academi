@@ -153,8 +153,23 @@ async function issueCertificate() {
   showView("my-certs", "Belgelerim");
 }
 
-function printCertificate(certificate) {
+async function printCertificate(certificate) {
   if (!student) return toast("Belge oluşturmak için giriş yapmalısın.", true);
+  let templateKey = "classic";
+  if (certificate.course_id) {
+    const courseRow = courses.find(c => String(c.id) === String(certificate.course_id));
+    templateKey = courseRow?.certificate_template || "classic";
+    if (!courseRow) {
+      const { data: courseTemplate } = await sb.from("courses").select("certificate_template").eq("id", certificate.course_id).maybeSingle();
+      templateKey = courseTemplate?.certificate_template || "classic";
+    }
+  }
+  const certificateThemes = {
+    classic: { accent: "#9a7842", border: "#b89555", title: "#17334b", frame: "10px double #b89555", font: "Georgia, Times New Roman, serif", sealRadius: "50%" },
+    modern: { accent: "#1b5d83", border: "#173b5c", title: "#12324a", frame: "5px solid #173b5c", font: "Arial, Helvetica, sans-serif", sealRadius: "14px" },
+    corporate: { accent: "#b89555", border: "#17334b", title: "#17334b", frame: "8px double #17334b", font: "Georgia, Times New Roman, serif", sealRadius: "50%" }
+  };
+  const theme = certificateThemes[templateKey] || certificateThemes.classic;
   const printWindow = window.open("", "_blank", "width=1100,height=800");
   if (!printWindow) return toast("PDF penceresi açılamadı. Tarayıcıda açılır pencerelere izin ver.", true);
   const fullName = esc(student.full_name || "Katılımcı");
@@ -168,16 +183,16 @@ function printCertificate(certificate) {
   printWindow.document.write(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>${courseTitle} - ${certNo}</title>
   <style>
   @page{size:A4 landscape;margin:12mm}*{box-sizing:border-box}body{margin:0;background:#eef1f4;color:#172d42;font-family:Georgia,"Times New Roman",serif}
-  .sheet{height:186mm;border:10px double #b89555;background:#fff;padding:17mm 22mm;position:relative;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
-  .seal{width:78px;height:78px;border:2px solid #b89555;border-radius:50%;display:grid;place-items:center;color:#17334b;font:bold 20px Arial;margin-bottom:9px}
-  .org{font: bold 12px Arial;letter-spacing:4px;color:#9a7842}.rule{width:75%;border-top:1px solid #c8ad7c;margin:14px auto}
-  h1{font: bold 34px Georgia;margin:7px 0;color:#17334b;letter-spacing:2px}.lead{font:16px Arial;color:#526273;margin:12px 0}
-  .name{font:bold 31px Georgia;color:#17334b;margin:14px 0 8px;border-bottom:1px solid #b89555;padding:0 35px 9px}
+  .sheet{height:186mm;border:var(--cert-frame);background:#fff;padding:17mm 22mm;position:relative;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--cert-font)}
+  .seal{width:78px;height:78px;border:2px solid var(--cert-border);border-radius:var(--cert-seal-radius);display:grid;place-items:center;color:var(--cert-title);font:bold 20px Arial;margin-bottom:9px}
+  .org{font:bold 12px Arial;letter-spacing:4px;color:var(--cert-accent)}.rule{width:75%;border-top:1px solid var(--cert-border);margin:14px auto}
+  h1{font:bold 34px var(--cert-font);margin:7px 0;color:var(--cert-title);letter-spacing:2px}.lead{font:16px Arial;color:#526273;margin:12px 0}
+  .name{font:bold 31px var(--cert-font);color:var(--cert-title);margin:14px 0 8px;border-bottom:1px solid var(--cert-border);padding:0 35px 9px}
   .course{font:bold 21px Georgia;margin:12px 0 18px;color:#8d6c37}.detail{font:12px Arial;line-height:2;color:#526273}
   .footer{position:absolute;bottom:13mm;left:20mm;right:20mm;display:flex;justify-content:space-between;font:11px Arial;color:#526273}
   .no{font:bold 12px Arial;letter-spacing:1px}.status{position:absolute;top:14mm;right:17mm;font:bold 10px Arial;color:#53745d}.qr{position:absolute;right:19mm;bottom:27mm;text-align:center;font:9px Arial;color:#526273}.qr img{display:block;margin:0 auto 4px;width:78px;height:78px}
   @media print{body{background:#fff}.sheet{height:186mm;break-inside:avoid}}
-  </style></head><body><main class="sheet"><div class="status">${statusText}</div><div class="seal">MSB</div><div class="org">MSB · AKADEMİ</div><div class="rule"></div>
+  </style></head><body><main class="sheet" style="--cert-accent:${theme.accent};--cert-border:${theme.border};--cert-title:${theme.title};--cert-frame:${theme.frame};--cert-font:${theme.font};--cert-seal-radius:${theme.sealRadius}"><div class="status">${statusText}</div><div class="seal">MSB</div><div class="org">MSB · AKADEMİ</div><div class="rule"></div>
   <h1>${esc(certificate.certificate_type || "BAŞARI SERTİFİKASI")}</h1><p class="lead">Aşağıda adı belirtilen katılımcının</p>
   <div class="name">${fullName}</div><p class="lead">“${courseTitle}” eğitimini başarıyla tamamladığını belgelemektedir.</p>
   <div class="rule"></div><div class="detail">Düzenlenme tarihi: ${issueDate}<br>Geçerlilik sonu: ${endDate}</div>
@@ -197,7 +212,7 @@ async function showMyCertificates() {
 
   const { data, error } = await sb
     .from("certificates")
-    .select("certificate_no,course_title,issue_date,end_date,status")
+    .select("certificate_no,course_id,course_title,issue_date,end_date,status")
     .eq("user_id", student.id)
     .order("created_at", { ascending: false });
 
