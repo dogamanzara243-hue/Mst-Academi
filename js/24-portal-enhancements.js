@@ -108,7 +108,7 @@ async function saveAd(event) {
   const target = document.getElementById("ad-target-url").value.trim();
   const adsenseClient = document.getElementById("ad-adsense-client")?.value.trim() || "";
   const adsenseSlot = document.getElementById("ad-adsense-slot")?.value.trim() || "";
-  if ((image && !adHttpUrl(image)) || (target && !adHttpUrl(target))) {
+  if (adType === "custom" && ((image && !adHttpUrl(image)) || (target && !adHttpUrl(target)))) {
     return toast("Görsel ve yönlendirme adresleri http:// veya https:// ile başlamalı.", true);
   }
   if (adType === "adsense" && ((adsenseClient && !validAdsenseClient(adsenseClient)) || (adsenseSlot && !validAdsenseSlot(adsenseSlot)))) {
@@ -178,8 +178,8 @@ function toggleAdTypeFields() {
   const type = document.getElementById("ad-type")?.value || "custom";
   const custom = document.getElementById("ad-custom-fields");
   const adsense = document.getElementById("ad-adsense-fields");
-  if (custom) custom.hidden = type !== "custom";
-  if (adsense) adsense.hidden = type !== "adsense";
+  if (custom) custom.style.display = type === "custom" ? "grid" : "none";
+  if (adsense) adsense.style.display = type === "adsense" ? "grid" : "none";
 }
 
 document.addEventListener("DOMContentLoaded", () => {
