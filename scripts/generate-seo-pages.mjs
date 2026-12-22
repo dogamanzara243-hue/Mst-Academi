@@ -118,7 +118,7 @@ function renderPage(course, slug) {
 function renderCatalogPage(items) {
   const cards = items.map(({ course, slug }) => {
     const title = String(course.title || "Eğitim").trim();
-    const description = String(course.description || "").replace(/\\s+/g, " ").trim();
+    const description = String(course.description || "").replace(/\s+/g, " ").trim();
     const summary = description.length > 190 ? description.slice(0, 187).trimEnd() + "..." : description;
     const category = String(course.category || "Genel");
     const image = absoluteUrl(course.cover_image_url);
@@ -134,7 +134,7 @@ function renderCatalogPage(items) {
           </div>
         </a>
       </article>`;
-  }).join("\\n");
+  }).join("\n");
 
   return `<!doctype html>
 <html lang="tr">
