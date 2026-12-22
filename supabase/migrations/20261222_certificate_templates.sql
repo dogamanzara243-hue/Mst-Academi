@@ -29,7 +29,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public
-as $
+as $function$
 begin
   if new.course_id is not null then
     select coalesce(c.certificate_template, 'classic')
@@ -40,7 +40,7 @@ begin
   end if;
   return new;
 end;
-$;
+$function$;
 
 drop trigger if exists certificates_snapshot_template on public.certificates;
 create trigger certificates_snapshot_template
