@@ -32,11 +32,11 @@ function renderCourseCard(c) {
   `;
 }
 
-function buildCourseGridHtml(rows) {
+function buildCourseGridHtml(rows, includeMiddleAd = false) {
   const middle = Math.ceil(rows.length / 2);
   const cards = rows.map((course, index) => {
     const card = renderCourseCard(course);
-    if (index + 1 === middle && rows.length > 1) {
+    if (includeMiddleAd && index + 1 === middle && rows.length > 1) {
       return card + (typeof renderAdSlotMarkup === "function" ? renderAdSlotMarkup("catalog_middle") : "");
     }
     return card;
@@ -47,7 +47,7 @@ function buildCourseGridHtml(rows) {
 function renderCourseGrids() {
   const visible = courses.filter(canAccessCourse);
   const html = visible.length
-    ? buildCourseGridHtml(visible)
+    ? buildCourseGridHtml(visible, false)
     : '<div class="panel"><p class="muted">Şu anda erişimine uygun yayınlanmış eğitim bulunmuyor.</p></div>';
 
   ["home-courses", "courses-grid"].forEach(id => {
@@ -85,7 +85,7 @@ function filterCourses() {
     });
 
   gridEl.innerHTML = rows.length
-    ? buildCourseGridHtml(rows)
+    ? buildCourseGridHtml(rows, true)
     : '<div class="panel"><p class="muted">Aramana uygun eğitim bulunamadı.</p></div>';
   if (typeof refreshPublicAdSlots === "function") refreshPublicAdSlots();
 }
