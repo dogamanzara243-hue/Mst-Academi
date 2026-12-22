@@ -46,14 +46,14 @@ function buildCourseGridHtml(rows, includeMiddleAd = false) {
 
 function renderCourseGrids() {
   const visible = courses.filter(canAccessCourse);
-  const html = visible.length
-    ? buildCourseGridHtml(visible, false)
-    : '<div class="panel"><p class="muted">Şu anda erişimine uygun yayınlanmış eğitim bulunmuyor.</p></div>';
-
   ["home-courses", "courses-grid"].forEach(id => {
     const el = document.getElementById(id);
-    if (el) { el.innerHTML = html; if (typeof refreshPublicAdSlots === "function") refreshPublicAdSlots(); }
+    if (!el) return;
+    el.innerHTML = visible.length
+      ? buildCourseGridHtml(visible, id === "courses-grid")
+      : '<div class="panel"><p class="muted">Şu anda erişimine uygun yayınlanmış eğitim bulunmuyor.</p></div>';
   });
+  if (typeof refreshPublicAdSlots === "function") refreshPublicAdSlots();
 
   const cats = [...new Set(visible.map(c => c.category).filter(Boolean))];
   const sel = document.getElementById("category-filter");
