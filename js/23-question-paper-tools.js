@@ -105,7 +105,7 @@
   }
 
   function openExamPrint(courseTitle, questions, answerKey) {
-    const win=window.open("","_blank","width=950,height=900");
+    const win=window.open("","_blank");
     if(!win) return notify("Yazdırma penceresi açılamadı. Açılır pencere izni verin.",true);
 
     const questionHtml=questions.map((q,i)=>`
@@ -132,7 +132,17 @@
       <style>
         @page{size:A4 portrait;margin:13mm 13mm 17mm}
         *{box-sizing:border-box}
-        body{font-family:Arial,Helvetica,sans-serif;color:#18212b;margin:0;font-size:9.2pt;line-height:1.25}
+        html{width:100%;margin:0;padding:0}
+        body{font-family:Arial,Helvetica,sans-serif;color:#18212b;margin:0;padding:0;width:100%;max-width:none;font-size:9.2pt;line-height:1.25}
+        @media screen{
+          html,body{width:100%!important;min-width:0!important;max-width:none!important;margin:0!important;padding:0!important}
+          body{display:block!important;background:#fff;padding:12px!important;box-shadow:none!important;overflow-x:hidden}
+          .exam-header,.instructions,.questions,.answer-key{width:100%;max-width:100%;margin-left:0;margin-right:0}
+        }
+        @media print{
+          html,body{width:auto!important;min-width:0!important;max-width:none!important;margin:0!important;padding:0!important}
+          body{font-size:9.2pt}
+        }
         .exam-header{border:1px solid #374151;border-bottom:2px solid #374151;padding:9px 12px 7px;margin:0 0 12px;background:#f8fafc;break-inside:avoid}
         .exam-header h1{text-align:center;font-size:15pt;line-height:1.15;margin:0 0 3px;font-weight:800;text-transform:uppercase}
         .exam-header h2{text-align:center;font-size:11pt;letter-spacing:.5px;margin:0 0 8px;font-weight:700}
@@ -152,8 +162,12 @@
         .key-grid span{padding:7px;border:1px solid #cbd5e1;text-align:center}
         .page-footer{position:fixed;bottom:-11mm;left:0;right:0;border-top:1px solid #cbd5e1;padding-top:4px;display:flex;justify-content:space-between;color:#64748b;font-size:7.5pt}
         .page-no:after{content:"Sayfa " counter(page) " / " counter(pages)}
-        @media screen{body{max-width:210mm;margin:12px auto;padding:12mm;background:#fff;box-shadow:0 1px 8px #0002}.page-footer{display:none}}
-        @media print{.questions{column-fill:auto}.page-footer{display:flex}}
+        @media screen{.page-footer{display:none}.questions{column-count:2;column-gap:16px;column-rule:1px solid #d1d5db}}
+        @media print{
+          .questions{column-count:2;column-gap:22px;column-rule:1px solid #d1d5db;column-fill:balance}
+          .question{break-inside:avoid;page-break-inside:avoid}
+          .page-footer{display:flex;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+        }
       </style></head><body>
       <header class="exam-header">
         <h1>${escHtml(courseTitle)}</h1>
