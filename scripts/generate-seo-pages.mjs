@@ -117,8 +117,8 @@ function renderPage(course, slug) {
 
 function renderCatalogPage(items) {
   const links = items.map(({ course, slug }) =>
-    `<li><a href="./${encodeURIComponent(slug)}/">${escapeHtml(course.title)}</a><p>${escapeHtml(String(course.description || "").replace(/\\s+/g, " ").trim().slice(0, 180))}</p></li>`
-  ).join("\\n");
+    `<li><a href="./${encodeURIComponent(slug)}/">${escapeHtml(course.title)}</a><p>${escapeHtml(String(course.description || "").replace(/\s+/g, " ").trim().slice(0, 180))}</p></li>`
+  ).join("\n");
   return `<!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Eğitimler | MSB Akademi</title>
