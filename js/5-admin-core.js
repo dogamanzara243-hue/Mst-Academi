@@ -149,7 +149,7 @@ function populateCourseSelects() {
   });
 }
 
-function renderAdminLessonList(rows) {
+function renderAdminLessonList(rows = window.__msaAdminLessonRows || []) {
   const filter = document.getElementById("lesson-list-course-filter")?.value || "";
   const filtered = filter ? rows.filter(x => String(x.course_id) === String(filter)) : rows;
   const target = document.getElementById("admin-lessons-list");
@@ -161,7 +161,7 @@ function renderAdminLessonList(rows) {
     </div>`).join("") || '<p class="muted">Bu eğitimde henüz ders yok.</p>';
 }
 
-function renderAdminQuestionList(rows) {
+function renderAdminQuestionList(rows = window.__msaAdminQuestionRows || []) {
   const filter = document.getElementById("question-list-course-filter")?.value || "";
   const filtered = filter ? rows.filter(x => String(x.course_id) === String(filter)) : rows;
   const target = document.getElementById("admin-questions-list");
@@ -474,13 +474,15 @@ async function loadAdminData() {
   if (le.error) {
     document.getElementById("admin-lessons-list").textContent = "Dersler yüklenemedi: " + le.error.message;
   } else {
-    renderAdminLessonList(le.data || []);
+    window.__msaAdminLessonRows = le.data || [];
+    renderAdminLessonList();
   }
 
   if (qu.error) {
     document.getElementById("admin-questions-list").textContent = "Sorular yüklenemedi: " + qu.error.message;
   } else {
-    renderAdminQuestionList(qu.data || []);
+    window.__msaAdminQuestionRows = qu.data || [];
+    renderAdminQuestionList();
   }
 
   document.getElementById("admin-students-list").innerHTML = st.error
