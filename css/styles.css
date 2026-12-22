@@ -290,3 +290,10 @@
   .ad-slot{grid-template-columns:minmax(0,1fr);width:100%;max-width:100%;overflow:hidden}
   .ad-slot .adsbygoogle{min-height:90px}
 }
+
+
+/* Yönetici çıkış düğmesi: açık zemin üzerinde görünür kontrast */
+.admin-page-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.admin-page-heading .btn-outline{color:var(--navy);border:1px solid var(--line);background:#fff}
+.admin-page-heading .btn-outline:hover{background:#edf1f5}
+.admin-page-heading .btn-outline:disabled{opacity:.6;cursor:wait}
