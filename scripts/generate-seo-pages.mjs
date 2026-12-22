@@ -170,6 +170,7 @@ async function main() {
     }
   }
   fs.writeFileSync(MANIFEST_PATH, JSON.stringify(currentPaths, null, 2) + "\n", "utf8");
+  fs.writeFileSync(path.join(OUTPUT_DIR, "index.html"), renderCatalogPage(catalogItems) + "\n", "utf8");
 
   const urls = [SITE_URL + "/", SITE_URL + "/egitimler/", ...sitemapUrls];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(loc => "  <url><loc>" + escapeHtml(loc) + "</loc></url>").join("\n")}\n</urlset>\n`;
