@@ -153,6 +153,7 @@ async function saveCourse(e) {
     validity_days: Math.max(1, Number(document.getElementById("admin-course-validity")?.value || 1095)),
     max_attempts: Math.max(1, Number(document.getElementById("admin-course-attempts")?.value || 3)),
     certificate_type: document.getElementById("admin-course-cert")?.value || "Başarı Sertifikası",
+    certificate_template: document.getElementById("admin-course-template")?.value || "classic",
     cover_image_url: (document.getElementById("admin-course-cover")?.value || "").trim() || null,
     description: (document.getElementById("admin-course-description")?.value || "").trim(),
     is_published: Boolean(document.getElementById("admin-course-published")?.checked)
@@ -160,18 +161,27 @@ async function saveCourse(e) {
 
   if (!payload.title) return toast("Eğitim adı zorunludur.", true);
 
-  const query = id
-    ? sb.from("courses").update(payload).eq("id", id)
-    : sb.from("courses").insert(payload);
+  const saveCoursePayload = body => id
+    ? sb.from("courses").update(body).eq("id", id)
+    : sb.from("courses").insert(body);
 
-  const { error } = await query;
-  if (error) return toast("Eğitim kaydedilemedi: " + error.message, true);
+  let saveResult = await saveCoursePayload(payload);
+  let templateColumnMissing = false;
+  if (saveResult.error && /certificate_template|schema cache/i.test(saveResult.error.message || "")) {
+    const compatiblePayload = { ...payload };
+    delete compatiblePayload.certificate_template;
+    saveResult = await saveCoursePayload(compatiblePayload);
+    templateColumnMissing = !saveResult.error;
+  }
+  if (saveResult.error) return toast("Eğitim kaydedilemedi: " + saveResult.error.message, true);
 
   e.target.reset();
   document.getElementById("admin-course-id").value = "";
   await loadCourses();
   await loadAdminData();
-  toast("Eğitim kaydedildi.");
+  toast(templateColumnMissing
+    ? "Eğitim kaydedildi. Belge şablonunu kalıcı kaydetmek için Supabase migration dosyasını çalıştırmalısın."
+    : "Eğitim kaydedildi.");
 }
 
 async function saveLesson(e) {
@@ -526,6 +536,7 @@ function editCourse(id) {
   document.getElementById("admin-course-attempts").value = c.max_attempts || 3;
   document.getElementById("admin-course-validity").value = c.validity_days || 1095;
   document.getElementById("admin-course-cert").value = c.certificate_type || "Katılım Belgesi";
+  document.getElementById("admin-course-template").value = c.certificate_template || "classic";
   document.getElementById("admin-course-cover").value = c.cover_image_url || "";
   document.getElementById("admin-course-description").value = c.description || "";
   document.getElementById("admin-course-published").checked = Boolean(c.is_published);
