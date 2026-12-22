@@ -51,7 +51,7 @@ function renderAdSlotMarkup(position) {
   const id = ({
     catalog_middle: "ad-slot-catalog-middle"
   })[position];
-  return id ? `<div id="${id}" class="ad-slot hidden"></div>` : "";
+  return id ? `<div id="${id}" class="ad-slot ad-slot-inline hidden"></div>` : "";
 }
 
 function refreshPublicAdSlots() {
