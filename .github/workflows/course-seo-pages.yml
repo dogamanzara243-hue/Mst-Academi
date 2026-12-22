@@ -1,0 +1,37 @@
+name: Generate public course SEO pages
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17,47 * * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: course-seo-pages
+  cancel-in-progress: true
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu al
+        uses: actions/checkout@v4
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Yayındaki herkese açık eğitim sayfalarını üret
+        run: node scripts/generate-seo-pages.mjs
+      - name: Üretilen sayfaları kaydet
+        run: |
+          if [[ -n "$(git status --porcelain)" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add egitimler sitemap.xml
+            git commit -m "chore: refresh public course SEO pages"
+            git push
+          else
+            echo "SEO sayfalarında değişiklik yok."
+          fi
