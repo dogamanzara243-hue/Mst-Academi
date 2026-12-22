@@ -170,6 +170,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (courseForm) courseForm.onsubmit = saveCourse;
   if (lessonForm) lessonForm.onsubmit = saveLesson;
   if (questionForm) questionForm.onsubmit = saveQuestion;
+
+  const lessonListFilter = document.getElementById("lesson-list-course-filter");
+  const questionListFilter = document.getElementById("question-list-course-filter");
+  if (lessonListFilter) lessonListFilter.onchange = () => renderAdminLessonList();
+  if (questionListFilter) questionListFilter.onchange = () => renderAdminQuestionList();
   if (courseFormReset) {
     courseFormReset.onclick = () => {
       courseForm.reset();
