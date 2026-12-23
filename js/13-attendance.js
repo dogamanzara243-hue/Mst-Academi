@@ -28,7 +28,7 @@ async function loadMyTrainingAttendance() {
   const root = document.getElementById("student-training-attendance"); if (!root) return;
   if (!student?.id) { root.innerHTML = '<p class="muted">Katılım geçmişinizi görmek için giriş yapın.</p>'; return; }
   const { data, error } = await sb.from("training_attendance").select("id,event_id,status,registered_at").eq("user_id",student.id).order("registered_at",{ascending:false}).limit(300);
-  if (error) { root.textContent = "Katılım geçmişi alınamadı: " + error.message; return; }
+  if (error) { root.textContent = "Katılım geçmişi alınamadı: " + explainUserError(error.message); return; }
   const events = await sb.from("training_events").select("id,title,start_at").in("id",(data||[]).map(x=>x.event_id));
   const map = new Map((events.data||[]).map(x=>[x.id,x]));
   const labels = {registered:"Kayıtlı",present:"Katıldı",absent:"Katılmadı",excused:"İzinli"};
