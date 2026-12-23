@@ -28,7 +28,7 @@ async function loadStudentQuotaPanel() {
     .order("created_at", { ascending: false })
     .limit(20);
   if (error) {
-    list.innerHTML = '<p class="muted">Talep geçmişi alınamadı: ' + esc(error.message) + '</p>';
+    list.innerHTML = '<p class="muted">Talep geçmişi alınamadı: ' + esc(explainUserError(error.message)) + '</p>';
     return;
   }
   list.innerHTML = (data || []).map(row => {
@@ -73,7 +73,7 @@ async function loadAdminQuotaRequests() {
     .order("created_at", { ascending: false })
     .limit(100);
   if (error) {
-    root.innerHTML = '<p class="muted">Talepler alınamadı: ' + esc(error.message) + '</p>';
+    root.innerHTML = '<p class="muted">Talepler alınamadı: ' + esc(explainUserError(error.message)) + '</p>';
     return;
   }
   root.innerHTML = (data || []).map(row => {
