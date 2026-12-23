@@ -34,7 +34,7 @@ async function loadPersonnelHistory(){
   sb.from("training_assignments").select("course_id,due_date,assigned_at,is_active,note").eq("user_id",id).order("assigned_at",{ascending:false}).limit(300)
  ]);
  const failed=[pr,co,le,lc,qa,ce,ta,ev,as].find(x=>x.error);
- if(failed){host.innerHTML='<div class="panel"><p class="muted">Personel geçmişi alınamadı: '+esc(failed.error.message)+'</p></div>';if(print)print.disabled=true;return;}
+ if(failed){host.innerHTML='<div class="panel"><p class="muted">Personel geçmişi alınamadı: '+esc(explainUserError(failed.error.message))+'</p></div>';if(print)print.disabled=true;return;}
  personnelHistoryProfile=pr.data;
  const coursesMap=new Map((co.data||[]).map(x=>[String(x.id),x.title]));
  const lessonsMap=new Map((le.data||[]).map(x=>[String(x.id),x]));
