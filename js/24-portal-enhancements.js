@@ -122,7 +122,7 @@ async function loadAdminAds() {
   }
   const { data, error } = await sb.from("ads").select("*").order("display_order", { ascending: true });
   if (error) {
-    root.textContent = "Reklamlar yüklenemedi: " + error.message;
+    root.textContent = "Reklamlar yüklenemedi: " + explainUserError(error.message);
     return;
   }
   root.innerHTML = (data || []).map(ad => `
