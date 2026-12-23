@@ -76,7 +76,7 @@ async function loadAdminPricingDrafts() {
     .select("id,course_id,pricing_mode,price_amount,currency,payment_enabled,admin_note,updated_at")
     .order("updated_at", { ascending: false });
   if (error) {
-    root.innerHTML = '<p class="muted">Fiyatlandırma kayıtları alınamadı: ' + esc(error.message) +
+    root.innerHTML = '<p class="muted">Fiyatlandırma kayıtları alınamadı: ' + esc(explainUserError(error.message)) +
       '. Önce supabase/migrations/20261213_course_pricing_drafts.sql dosyasını veritabanına uygulayın.</p>';
     return;
   }
