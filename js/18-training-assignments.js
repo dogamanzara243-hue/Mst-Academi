@@ -9,7 +9,7 @@ async function loadTrainingAssignments(){
   sb.from("org_units").select("id,name")
  ]);
  const err=a.error||c.error||p.error||u.error;
- if(err){host.innerHTML='<p class="muted">Atamalar yüklenemedi: '+esc(err.message)+'</p>';return;}
+ if(err){host.innerHTML='<p class="muted">Atamalar yüklenemedi: '+esc(explainUserError(err.message))+'</p>';return;}
  const coursesMap=new Map((c.data||[]).map(x=>[x.id,x.title]));
  const peopleMap=new Map((p.data||[]).map(x=>[x.id,x.full_name||"İsimsiz personel"]));
  const unitsMap=new Map((u.data||[]).map(x=>[x.id,x.name]));
