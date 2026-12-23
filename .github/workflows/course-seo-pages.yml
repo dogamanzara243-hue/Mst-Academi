@@ -3,7 +3,7 @@ name: Generate public course SEO pages
 on:
   workflow_dispatch:
   schedule:
-    - cron: "17,47 * * * *"
+    - cron: "*/10 * * * *"
 
 permissions:
   contents: write
