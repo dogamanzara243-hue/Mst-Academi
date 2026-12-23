@@ -44,7 +44,7 @@ async function loadOverallReportSummary() {
   ]);
   const error = [cr, ar, xr].find(x => x.error);
   if (error) {
-    host.innerHTML = '<p class="muted">Genel özet alınamadı: ' + esc(error.error.message) + '</p>';
+    host.innerHTML = '<p class="muted">Genel özet alınamadı: ' + esc(explainUserError(error.error.message)) + '</p>';
     return;
   }
   const completions = cr.data || [], attempts = ar.data || [], certs = xr.data || [];
