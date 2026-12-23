@@ -39,7 +39,7 @@ async function loadAdminEvaluations() {
       .select("id,user_id,course_id,content_rating,delivery_rating,overall_rating,comment,created_at")
       .order("created_at", { ascending: false }).range(offset, offset + 999);
     if (error) {
-      root.innerHTML = '<p class="muted">Değerlendirmeler alınamadı: ' + esc(error.message) + '</p>';
+      root.innerHTML = '<p class="muted">Değerlendirmeler alınamadı: ' + esc(explainUserError(error.message)) + '</p>';
       return;
     }
     rows.push(...(data || []));
