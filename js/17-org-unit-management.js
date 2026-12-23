@@ -16,7 +16,7 @@ async function loadOrgUnits() {
   ]);
   const error = unitRes.error || memberRes.error || profileRes.error;
   if (error) {
-    host.innerHTML = '<p class="muted">Birim verileri alınamadı: '+esc(error.message)+'</p>';
+    host.innerHTML = '<p class="muted">Birim verileri alınamadı: '+esc(explainUserError(error.message))+'</p>';
     return;
   }
   const units=unitRes.data||[], memberships=memberRes.data||[], people=profileRes.data||[];
