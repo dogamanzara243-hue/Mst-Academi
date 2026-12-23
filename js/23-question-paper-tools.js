@@ -130,43 +130,44 @@
       <meta name="viewport" content="width=device-width,initial-scale=1">
       <title>${escHtml(courseTitle)} - Sınav Soruları</title>
       <style>
-        @page{size:A4 portrait;margin:13mm 13mm 17mm}
+        @page{size:A4 portrait;margin:12mm 12mm 16mm}
         *{box-sizing:border-box}
-        html{width:100%;margin:0;padding:0}
-        body{font-family:Arial,Helvetica,sans-serif;color:#18212b;margin:0;padding:0;width:100%;max-width:none;font-size:9.2pt;line-height:1.25}
+        html,body{margin:0;padding:0;width:100%;font-family:Arial,Helvetica,sans-serif;color:#17212f}
+        body{font-size:8.6pt;line-height:1.28}
+        .exam-header{margin:0 0 10px;padding:8px 12px 7px;border:1px solid #9aa9ba;border-bottom:2px solid #243b53;background:#f7f9fc;break-inside:avoid;page-break-inside:avoid}
+        .exam-header h1{text-align:center;margin:0 0 2px;font-size:14pt;line-height:1.15;font-weight:800;letter-spacing:.25px;text-transform:uppercase;color:#172b45}
+        .exam-header h2{text-align:center;margin:0 0 7px;font-size:9.5pt;font-weight:700;letter-spacing:.5px;color:#334155}
+        .meta{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;row-gap:3px;border-top:1px solid #cbd5e1;padding-top:6px}
+        .meta-row{display:flex;align-items:flex-end;gap:5px;min-height:15px;font-size:8pt}
+        .meta-row strong{min-width:63px;font-weight:700;color:#26384d}
+        .meta-row .fill{flex:1;min-width:30px;min-height:12px;border-bottom:1px dotted #64748b}
+        .meta-row .fixed{min-width:92px}
+        .instructions{margin:0 0 7px;font-size:7.5pt;color:#475569}
+        .questions{width:100%;column-count:2;column-gap:18px;column-rule:1px solid #cbd5e1;column-fill:balance}
+        .question{display:inline-block;width:100%;vertical-align:top;margin:0 0 6px;padding:0 0 5px;border-bottom:1px solid #e2e8f0;break-inside:avoid;page-break-inside:avoid}
+        .question-title{margin:0 0 3px;font-weight:700;line-height:1.25;color:#17212f}
+        .question-title b{font-weight:800}
+        .choices{display:grid;grid-template-columns:1fr 1fr;column-gap:8px;row-gap:2px;padding-left:1px;font-size:7.8pt;line-height:1.22}
+        .choices b{font-weight:700;color:#26384d}
+        .answer-key{break-before:page;page-break-before:always;padding-top:8px}
+        .answer-key h2{margin:0 auto 12px;max-width:230px;text-align:center;font-size:13pt;letter-spacing:.5px;color:#172b45;border:1px solid #9aa9ba;border-bottom:2px solid #243b53;padding:7px 10px}
+        .key-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border-top:1px solid #94a3b8;border-left:1px solid #94a3b8}
+        .key-grid span{padding:8px 5px;border-right:1px solid #94a3b8;border-bottom:1px solid #94a3b8;text-align:center;font-size:9pt}
+        .key-grid span b{color:#172b45}
+        .page-footer{position:fixed;bottom:-10mm;left:0;right:0;display:flex;justify-content:space-between;gap:12px;border-top:1px solid #cbd5e1;padding-top:4px;color:#64748b;font-size:7pt}
+        .page-no:after{content:"Sayfa " counter(page) " / " counter(pages)}
         @media screen{
-          html,body{width:100%!important;min-width:0!important;max-width:none!important;margin:0!important;padding:0!important}
-          body{display:block!important;background:#fff;padding:12px!important;box-shadow:none!important;overflow-x:hidden}
+          html,body{width:100%!important;min-width:0!important;max-width:none!important}
+          body{display:block!important;background:#fff;padding:12px!important;overflow-x:hidden}
           .exam-header,.instructions,.questions,.answer-key{width:100%;max-width:100%;margin-left:0;margin-right:0}
+          .page-footer{display:none}
         }
         @media print{
           html,body{width:auto!important;min-width:0!important;max-width:none!important;margin:0!important;padding:0!important}
-          body{font-size:9.2pt}
-        }
-        .exam-header{border:1px solid #374151;border-bottom:2px solid #374151;padding:9px 12px 7px;margin:0 0 12px;background:#f8fafc;break-inside:avoid}
-        .exam-header h1{text-align:center;font-size:15pt;line-height:1.15;margin:0 0 3px;font-weight:800;text-transform:uppercase}
-        .exam-header h2{text-align:center;font-size:11pt;letter-spacing:.5px;margin:0 0 8px;font-weight:700}
-        .meta{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;row-gap:4px;border-top:1px solid #cbd5e1;padding-top:7px}
-        .meta-row{display:flex;align-items:flex-end;min-height:17px;gap:6px;font-size:8.5pt}
-        .meta-row strong{min-width:66px;font-weight:700}
-        .meta-row .fill{flex:1;border-bottom:1px dotted #64748b;min-height:14px}
-        .meta-row .fixed{min-width:100px}
-        .instructions{font-size:8pt;color:#374151;margin:0 0 9px}
-        .questions{column-count:2;column-gap:22px;column-rule:1px solid #d1d5db;column-fill:auto}
-        .question{display:inline-block;width:100%;break-inside:avoid;page-break-inside:avoid;vertical-align:top;margin:0 0 8px;padding:0 0 6px;border-bottom:1px solid #e5e7eb}
-        .question-title{font-weight:700;margin:0 0 4px;line-height:1.3}
-        .choices{display:grid;grid-template-columns:1fr 1fr;column-gap:9px;row-gap:3px;padding-left:2px;font-size:8.6pt;line-height:1.25}
-        .answer-key{break-before:page;page-break-before:always;padding-top:8px}
-        .answer-key h2{text-align:center;font-size:15pt;border-bottom:1px solid #64748b;padding-bottom:8px}
-        .key-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-top:18px}
-        .key-grid span{padding:7px;border:1px solid #cbd5e1;text-align:center}
-        .page-footer{position:fixed;bottom:-11mm;left:0;right:0;border-top:1px solid #cbd5e1;padding-top:4px;display:flex;justify-content:space-between;color:#64748b;font-size:7.5pt}
-        .page-no:after{content:"Sayfa " counter(page) " / " counter(pages)}
-        @media screen{.page-footer{display:none}.questions{column-count:2;column-gap:16px;column-rule:1px solid #d1d5db}}
-        @media print{
-          .questions{column-count:2;column-gap:22px;column-rule:1px solid #d1d5db;column-fill:balance}
+          body{font-size:8.6pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+          .questions{column-count:2;column-gap:18px;column-rule:1px solid #cbd5e1;column-fill:balance}
           .question{break-inside:avoid;page-break-inside:avoid}
-          .page-footer{display:flex;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+          .page-footer{display:flex}
         }
       </style></head><body>
       <header class="exam-header">
