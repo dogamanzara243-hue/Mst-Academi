@@ -18,7 +18,7 @@ async function loadCertificateRenewals(){
   sb.from("profiles").select("id,full_name,rank,identity_type,identity_last4")
  ]);
  const error=cert.error||profiles.error;
- if(error){host.innerHTML='<p class="muted">Belge kayıtları alınamadı: '+esc(error.message)+'</p>';return;}
+ if(error){host.innerHTML='<p class="muted">Belge kayıtları alınamadı: '+esc(explainUserError(error.message))+'</p>';return;}
  const pmap=new Map((profiles.data||[]).map(p=>[p.id,p]));
  certificateRenewalRows=(cert.data||[]).map(c=>({...c,person:pmap.get(c.user_id)||null}));
  renderCertificateRenewals();
