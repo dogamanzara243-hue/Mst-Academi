@@ -20,7 +20,7 @@ async function loadStudentNotifications() {
     .or("target_user_id.is.null,target_user_id.eq." + student.id)
     .order("created_at", { ascending:false }).limit(50);
   if (error) {
-    root.innerHTML = '<p class="muted">Bildirimler alınamadı: ' + esc(error.message) + '</p>';
+    root.innerHTML = '<p class="muted">Bildirimler alınamadı: ' + esc(explainUserError(error.message)) + '</p>';
     return;
   }
   const ids = (rows || []).map(x => x.id);
@@ -72,7 +72,7 @@ async function loadAdminNotifications() {
     .select("id,title,body,priority,target_user_id,created_at,is_published")
     .order("created_at", { ascending:false }).limit(100);
   if (error) {
-    root.innerHTML = '<p class="muted">Bildirimler alınamadı: ' + esc(error.message) + '</p>';
+    root.innerHTML = '<p class="muted">Bildirimler alınamadı: ' + esc(explainUserError(error.message)) + '</p>';
     return;
   }
   const { data: profiles } = await sb.from("profiles").select("id,full_name");
