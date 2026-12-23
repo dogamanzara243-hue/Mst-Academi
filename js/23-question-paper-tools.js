@@ -134,6 +134,7 @@
         *{box-sizing:border-box}
         html,body{margin:0;padding:0;width:100%;font-family:Arial,Helvetica,sans-serif;color:#17212f}
         body{font-size:8.6pt;line-height:1.28}
+        .screen-tools{display:none}
         .exam-header{margin:0 0 10px;padding:8px 12px 7px;border:1px solid #9aa9ba;border-bottom:2px solid #243b53;background:#f7f9fc;break-inside:avoid;page-break-inside:avoid}
         .exam-header h1{text-align:center;margin:0 0 2px;font-size:14pt;line-height:1.15;font-weight:800;letter-spacing:.25px;text-transform:uppercase;color:#172b45}
         .exam-header h2{text-align:center;margin:0 0 7px;font-size:9.5pt;font-weight:700;letter-spacing:.5px;color:#334155}
@@ -157,19 +158,43 @@
         .page-footer{position:fixed;bottom:-10mm;left:0;right:0;display:flex;justify-content:space-between;gap:12px;border-top:1px solid #cbd5e1;padding-top:4px;color:#64748b;font-size:7pt}
         .page-no:after{content:"Sayfa " counter(page) " / " counter(pages)}
         @media screen{
-          html,body{width:100%!important;min-width:0!important;max-width:none!important}
-          body{display:block!important;background:#fff;padding:12px!important;overflow-x:hidden}
-          .exam-header,.instructions,.questions,.answer-key{width:100%;max-width:100%;margin-left:0;margin-right:0}
+          html,body{width:100%!important;min-width:0!important;max-width:100%!important}
+          body{display:block!important;background:#eef2f6;padding:12px!important;overflow-x:hidden;font-size:14px;line-height:1.4}
+          .screen-tools{display:block;position:sticky;top:0;z-index:5;margin:-12px -12px 12px;padding:10px 12px;background:#172b45;text-align:center}
+          .screen-tools button{width:100%;max-width:520px;padding:12px;border:0;border-radius:8px;background:#fff;color:#172b45;font-weight:700;font-size:14px}
+          .exam-header,.instructions,.questions,.answer-key{width:100%;max-width:900px;margin-left:auto;margin-right:auto;background:#fff}
+          .exam-header{padding:12px;margin-bottom:12px}
+          .exam-header h1{font-size:18px}
+          .exam-header h2{font-size:13px}
+          .meta-row{font-size:12px;min-height:22px}
+          .meta-row strong{min-width:78px}
+          .instructions{padding:0 4px;background:transparent;font-size:12px}
+          .questions{padding:10px 12px;background:#fff;column-count:2;column-gap:20px}
+          .question-title{font-size:13px}
+          .choices{font-size:12px;line-height:1.35}
+          .answer-key{padding:14px;background:#fff}
           .page-footer{display:none}
+        }
+        @media screen and (max-width:600px){
+          .meta{grid-template-columns:1fr;column-gap:0}
+          .questions{column-count:1;column-rule:0;padding:12px}
+          .question{display:block;margin-bottom:12px;padding-bottom:9px}
+          .question-title{font-size:14px}
+          .choices{font-size:13px;column-gap:12px}
+          .answer-key h2{font-size:16px}
+          .key-grid span{padding:10px 5px;font-size:13px}
         }
         @media print{
           html,body{width:auto!important;min-width:0!important;max-width:none!important;margin:0!important;padding:0!important}
-          body{font-size:8.6pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-          .questions{column-count:2;column-gap:18px;column-rule:1px solid #cbd5e1;column-fill:balance}
+          body{font-size:8.6pt;line-height:1.28;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+          .screen-tools{display:none!important}
+          .exam-header,.instructions,.questions,.answer-key{max-width:none!important;margin-left:0!important;margin-right:0!important}
+          .questions{column-count:2;column-gap:18px;column-rule:1px solid #cbd5e1;column-fill:balance;padding:0}
           .question{break-inside:avoid;page-break-inside:avoid}
           .page-footer{display:flex}
         }
       </style></head><body>
+      <div class="screen-tools"><button type="button" onclick="window.print()">PDF OLARAK KAYDET / YAZDIR</button></div>
       <header class="exam-header">
         <h1>${escHtml(courseTitle)}</h1>
         <h2>SINAV SORULARI</h2>
@@ -186,7 +211,7 @@
       <main class="questions">${questionHtml}</main>
       ${keyHtml}
       <footer class="page-footer"><span>${escHtml(courseTitle)} Sınavı</span><span class="page-no"></span></footer>
-      <script>window.onload=()=>setTimeout(()=>window.print(),350);<\\/script>
+      
       </body></html>`);
     win.document.close();
   }
