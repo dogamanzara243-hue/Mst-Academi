@@ -85,6 +85,11 @@ function renderPage(course, slug) {
   <meta property="og:url" content="${canonical}">
   ${image ? `<meta property="og:image" content="${escapeHtml(image)}">` : ""}
   <script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, "\\u003c")}</script>
+  <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{ "@type": "ListItem", "position": 1, "name": "Ana sayfa", "item": SITE_URL + "/" }, { "@type": "ListItem", "position": 2, "name": "Eğitimler", "item": SITE_URL + "/egitimler/" }, { "@type": "ListItem", "position": 3, "name": title, "item": canonical }] }).replace(/</g, "\\u003c")}</script>
+  <meta name="twitter:card" content="${image ? "summary_large_image" : "summary"}">
+  <meta name="twitter:title" content="${escapeHtml(title)} | MSB Akademi">
+  <meta name="twitter:description" content="${escapeHtml(metaDescription)}">
+  ${image ? `<meta name="twitter:image" content="${escapeHtml(image)}">` : ""}
   <style>
     :root{color-scheme:light;--navy:#10243a;--gold:#c69a45;--ink:#233449;--muted:#657487;--paper:#f4f6f8}
     *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif}
