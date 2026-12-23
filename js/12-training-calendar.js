@@ -42,7 +42,7 @@ async function loadPublicTrainingCalendar() {
     .select("id,title,description,course_id,location,start_at,end_at,registration_deadline")
     .eq("is_published", true).order("start_at", { ascending: true }).limit(300);
   if (error) {
-    root.innerHTML = '<div class="panel"><p class="muted">Eğitim takvimi yüklenemedi: ' + esc(error.message) + '</p></div>';
+    root.innerHTML = '<div class="panel"><p class="muted">Eğitim takvimi yüklenemedi: ' + esc(explainUserError(error.message)) + '</p></div>';
     return;
   }
   const rows = data || [];
@@ -74,7 +74,7 @@ async function loadAdminTrainingEvents() {
     .select("id,title,description,course_id,location,start_at,end_at,registration_deadline,is_published,created_at")
     .order("start_at", { ascending: true }).limit(500);
   if (error) {
-    root.innerHTML = '<p class="muted">Takvim kayıtları alınamadı: ' + esc(error.message) + '</p>';
+    root.innerHTML = '<p class="muted">Takvim kayıtları alınamadı: ' + esc(explainUserError(error.message)) + '</p>';
     return;
   }
   trainingEventsCache = data || [];
