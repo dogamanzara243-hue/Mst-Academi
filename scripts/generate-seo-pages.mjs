@@ -151,6 +151,7 @@ function renderCatalogPage(items) {
 <meta property="og:title" content="Eğitimler | MSB Akademi">
 <meta property="og:description" content="MSB Akademi'de yayındaki herkese açık eğitimleri inceleyin.">
 <meta property="og:url" content="${SITE_URL}/egitimler/">
+<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "ItemList", "name": "MSB Akademi Eğitim Kataloğu", "numberOfItems": items.length, "itemListElement": items.map(({ course, slug }, index) => ({ "@type": "ListItem", "position": index + 1, "name": String(course.title || "Eğitim").trim(), "url": SITE_URL + "/egitimler/" + slug + "/" })) }).replace(/</g, "\\u003c")}</script>
 <style>
 :root{color-scheme:light;--navy:#10243a;--gold:#c69a45;--ink:#233449;--muted:#657487;--paper:#f4f6f8;--line:#e4e9ef}
 *{box-sizing:border-box}
