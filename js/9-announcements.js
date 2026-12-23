@@ -30,7 +30,7 @@ async function loadAdminAnnouncements() {
   }
   const { data, error } = await sb.from("announcements").select("*").order("created_at", { ascending:false });
   if (error) {
-    root.innerHTML = '<p class="muted">Duyurular alınamadı: ' + esc(error.message) + '</p>';
+    root.innerHTML = '<p class="muted">Duyurular alınamadı: ' + esc(explainUserError(error.message)) + '</p>';
     return;
   }
   root.innerHTML = (data || []).length ? data.map(x => `
