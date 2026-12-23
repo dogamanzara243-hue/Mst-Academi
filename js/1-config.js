@@ -49,7 +49,7 @@ function explainUserError(message) {
   const raw = String(message ?? "").trim();
   if (!raw) return "İşlem tamamlanamadı. Lütfen tekrar deneyin.";
 
-  const prefixMatch = raw.match(/^([^:]{3,80}):\\s*/);
+  const prefixMatch = raw.match(/^([^:]{3,80}):\s*/);
   const context = prefixMatch ? prefixMatch[1].trim() : "";
   const source = prefixMatch ? raw.slice(prefixMatch[0].length) : raw;
   const value = source.toLowerCase();
