@@ -29,14 +29,14 @@ async function loadUnitTrainingReport(){
   sb.from("org_units").select("name").eq("id",unitId).single()
  ]);
  const fail=[mr,pr,lr,ar,cr,qr,tr].find(x=>x.error);
- if(fail){host.innerHTML='<p class="muted">Birim raporu alınamadı: '+esc(fail.error.message)+'</p>';return;}
+ if(fail){host.innerHTML='<p class="muted">Birim raporu alınamadı: '+esc(explainUserError(fail.error.message))+'</p>';return;}
  const members=mr.data||[],ids=new Set(members.map(x=>x.user_id));
  const people=(pr.data||[]).filter(p=>ids.has(p.id));
  const lessons=lr.data||[],attempts=ar.data||[],certs=cr.data||[],attendance=qr.data||[];
  const profiles=new Map(people.map(p=>[p.id,p]));
  const courseIds=new Set([...lessons,...attempts,...certs].filter(x=>ids.has(x.user_id)).map(x=>x.course_id));
  const courseRes=await sb.from("courses").select("id,title");
- if(courseRes.error){host.innerHTML='<p class="muted">Eğitim adları alınamadı: '+esc(courseRes.error.message)+'</p>';return;}
+ if(courseRes.error){host.innerHTML='<p class="muted">Eğitim adları alınamadı: '+esc(explainUserError(courseRes.error.message))+'</p>';return;}
  const courseMap=new Map((courseRes.data||[]).map(x=>[x.id,x.title]));
  unitTrainingReportRows=people.map(p=>{
   const pc=lessons.filter(x=>x.user_id===p.id),pa=attempts.filter(x=>x.user_id===p.id),px=certs.filter(x=>x.user_id===p.id);
