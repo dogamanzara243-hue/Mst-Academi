@@ -69,7 +69,7 @@ async function loadAdminResources() {
   const { data, error } = await sb.from("training_resources").select("*").order("created_at", {ascending:false});
   if (error) {
     console.error(error);
-    root.innerHTML = '<p class="muted">Kaynak listesi alınamadı: ' + esc(error.message) + '</p>';
+    root.innerHTML = '<p class="muted">Kaynak listesi alınamadı: ' + esc(explainUserError(error.message)) + '</p>';
     return;
   }
   adminResourceRows = data || [];
